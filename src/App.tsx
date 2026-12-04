@@ -64,9 +64,6 @@ export default function App() {
   };
 
   if (isAdmin) {
-    if (isLoggedIn) {
-      return <Navigate to="/beranda" replace />;
-    }
     return (
       <AdminCMS 
         initialContent={content} 

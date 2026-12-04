@@ -127,7 +127,7 @@ export default function AdminControlBar() {
             <option value="berita">Berita Sekolah</option>
             <option value="testimoni">Testimoni</option>
             <option value="dokumen">Dokumen</option>
-            <option value="unduhan">Manajemen Unduhan</option>
+            <option value="unduhan">Unduhan (File & Berkas Download)</option>
             <option value="contact">Kontak & Medsos</option>
           </select>
         </div>
@@ -146,6 +146,16 @@ export default function AdminControlBar() {
           <span className="hidden sm:inline text-[10px] uppercase">
             {editMode ? 'Pratinjau' : 'Mulai Edit'}
           </span>
+        </button>
+
+        {/* CMS Dashboard Link */}
+        <button
+          onClick={() => navigate('/admin')}
+          className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer shadow-sm bg-brand-navy text-white hover:bg-slate-800"
+          title="Buka Dasbor Lengkap CMS"
+        >
+          <Settings className="h-3.5 w-3.5 text-brand-orange" />
+          <span className="text-[10px] uppercase">Panel CMS</span>
         </button>
       </div>
 

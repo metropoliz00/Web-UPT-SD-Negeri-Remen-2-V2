@@ -69,6 +69,7 @@ export default function IntegratedCMSModal() {
       case 'testimoni': return 'Kelola Testimoni';
       case 'contact': return 'Edit Informasi Kontak & Medsos';
       case 'dokumen': return 'Kelola Dokumen';
+      case 'unduhan': return 'Kelola Berkas Unduhan';
       default: return 'Pengaturan Konten';
     }
   };
@@ -224,25 +225,50 @@ export default function IntegratedCMSModal() {
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <span className="text-xs text-slate-600 font-bold">Total Berkas Unduhan: {content.unduhan ? content.unduhan.length : 0}</span>
                 <button
-                  onClick={() => addContentListItem('unduhan', {
-                    id: 'dl_' + Date.now(),
-                    title: 'File Unduhan Baru',
-                    category: 'Akademik',
-                    fileType: 'PDF',
-                    fileSize: '1.5 MB',
-                    url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-                    date: new Date().toISOString().split('T')[0]
-                  })}
-                  className="px-3 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-lg hover:bg-brand-primary/90 flex items-center space-x-1 cursor-pointer transition-all shadow-sm shadow-brand-primary/15"
+                  type="button"
+                  onClick={() => {
+                    const newItem = {
+                      id: 'dl_' + Date.now(),
+                      title: 'File Unduhan Baru',
+                      category: 'Akademik',
+                      fileType: 'PDF',
+                      fileSize: '1.5 MB',
+                      url: '',
+                      date: new Date().toISOString().split('T')[0]
+                    };
+                    addContentListItem('unduhan', newItem);
+                  }}
+                  className="px-3.5 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-xl hover:bg-brand-primary/90 flex items-center space-x-1 cursor-pointer transition-all shadow-md shadow-brand-primary/20 hover:scale-102"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" />
                   <span>Tambah Unduhan</span>
                 </button>
               </div>
 
               <div className="space-y-4">
                 {(!content.unduhan || content.unduhan.length === 0) && (
-                  <p className="text-xs text-slate-400 text-center py-6">Belum ada file unduhan.</p>
+                  <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
+                    <p className="text-xs text-slate-500 font-medium">Belum ada file unduhan dalam daftar.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newItem = {
+                          id: 'dl_' + Date.now(),
+                          title: 'File Unduhan Baru',
+                          category: 'Akademik',
+                          fileType: 'PDF',
+                          fileSize: '1.5 MB',
+                          url: '',
+                          date: new Date().toISOString().split('T')[0]
+                        };
+                        addContentListItem('unduhan', newItem);
+                      }}
+                      className="px-4 py-2 bg-brand-primary text-white text-xs font-bold rounded-xl hover:bg-brand-primary/90 inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Buat File Unduhan Pertama</span>
+                    </button>
+                  </div>
                 )}
                 {content.unduhan && content.unduhan.map((item) => (
                   <div key={item.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4 relative group">

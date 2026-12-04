@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
 import PageSidebar from '../components/PageSidebar';
-import { Download, FileText, Search, FolderDown, ShieldCheck, Sparkles, ExternalLink } from 'lucide-react';
+import { Download, FileText, Search, FolderDown, Plus, Settings, Edit3, ExternalLink } from 'lucide-react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
 
 interface HalamanUnduhanProps {
@@ -9,11 +9,26 @@ interface HalamanUnduhanProps {
 }
 
 export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
-  const { content } = useCMS();
+  const { content, isLoggedIn, setActiveSection, addContentListItem } = useCMS();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
 
   const unduhanList = content.unduhan || [];
+
+  const handleOpenAdd = () => {
+    if (!content.unduhan || content.unduhan.length === 0) {
+      addContentListItem('unduhan', {
+        id: 'dl_' + Date.now(),
+        title: 'File Unduhan Baru',
+        category: 'Akademik',
+        fileType: 'PDF',
+        fileSize: '1.5 MB',
+        url: '',
+        date: new Date().toISOString().split('T')[0]
+      });
+    }
+    setActiveSection('unduhan');
+  };
 
   const categories = ['Semua', ...Array.from(new Set(unduhanList.map(item => item.category).filter(Boolean)))];
 
@@ -54,6 +69,18 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
               ? 'Unduh dokumen resmi sekolah, panduan akademik, formulir pendaftaran, dan arsip administrasi UPT SD Negeri Remen 2 dengan cepat dan aman.'
               : 'Download official school documents, academic guidelines, application forms, and administrative records.'}
           </p>
+          {isLoggedIn && (
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleOpenAdd}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-orange text-white text-xs font-bold uppercase tracking-wider shadow-lg hover:bg-brand-orange/90 cursor-pointer transition-all"
+              >
+                <Edit3 className="h-4 w-4" />
+                <span>{lang === 'id' ? 'Sunting / Tambah File Unduhan' : 'Edit / Add Downloads'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -80,15 +107,28 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
                 ))}
               </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={lang === 'id' ? 'Cari file unduhan...' : 'Search downloads...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary"
-                />
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative w-full sm:w-64">
+                  <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={lang === 'id' ? 'Cari file unduhan...' : 'Search downloads...'}
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                  />
+                </div>
+                {isLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={handleOpenAdd}
+                    className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-brand-primary/90 shrink-0 whitespace-nowrap shadow-sm"
+                    title="Tambah / Kelola Berkas Unduhan"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span className="hidden sm:inline">{lang === 'id' ? 'Tambah File' : 'Add File'}</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -162,6 +202,18 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
                       : 'The administrator has not added any downloadable files to the website yet.'}
                   </p>
                 </div>
+                {isLoggedIn && (
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={handleOpenAdd}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-md hover:bg-brand-primary/90 cursor-pointer transition-all"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>{lang === 'id' ? 'Tambah File Unduhan Pertama' : 'Add First Download File'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

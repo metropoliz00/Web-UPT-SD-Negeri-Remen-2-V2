@@ -126,6 +126,9 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
                 : defaultDigitalBooks,
           };
         }
+        if (!merged.unduhan || !Array.isArray(merged.unduhan)) {
+          merged.unduhan = [];
+        }
         if (!merged.komite) {
           merged.komite = defaultSchoolContent.komite;
         }
@@ -165,8 +168,8 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
   const updateContentListItem = (listName: keyof SchoolContent, itemId: string, field: string, value: any) => {
     setContent((prev: any) => {
       const list = prev[listName];
-      if (!Array.isArray(list)) return prev;
-      const updatedList = list.map((item: any) => {
+      const safeList = Array.isArray(list) ? list : [];
+      const updatedList = safeList.map((item: any) => {
         if (item.id === itemId) {
           return { ...item, [field]: value };
         }
@@ -179,8 +182,8 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
   const deleteContentListItem = (listName: keyof SchoolContent, itemId: string) => {
     setContent((prev: any) => {
       const list = prev[listName];
-      if (!Array.isArray(list)) return prev;
-      const updatedList = list.filter((item: any) => item.id !== itemId);
+      const safeList = Array.isArray(list) ? list : [];
+      const updatedList = safeList.filter((item: any) => item.id !== itemId);
       return { ...prev, [listName]: updatedList };
     });
   };
@@ -188,8 +191,8 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
   const addContentListItem = (listName: keyof SchoolContent, newItem: any) => {
     setContent((prev: any) => {
       const list = prev[listName];
-      if (!Array.isArray(list)) return prev;
-      return { ...prev, [listName]: [...list, newItem] };
+      const safeList = Array.isArray(list) ? list : [];
+      return { ...prev, [listName]: [...safeList, newItem] };
     });
   };
 

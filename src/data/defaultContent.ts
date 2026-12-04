@@ -780,5 +780,6 @@ export const defaultSchoolContent: SchoolContent = {
     { id: "doc_school_3", title: "Tata Tertib Siswa dan Kode Etik Warga Sekolah", url: "https://example.com/tata_tertib.pdf" },
     { id: "doc_school_4", title: "Rencana Kegiatan dan Anggaran Sekolah (RKAS)", url: "https://example.com/rkas.pdf" }
   ],
+  unduhan: [],
   isTextToSpeechEnabled: true
 };
