@@ -4,6 +4,7 @@ import VideoSekolah from '../components/VideoSekolah';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface GaleriProps {
   content: SchoolContent;
@@ -19,14 +20,18 @@ export default function HalamanGaleri({ content, lang }: GaleriProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <Galeri items={content.galeri} lang={lang} />
-        <EditSectionOverlay section="galeri" />
-      </div>
-      <div className="relative">
-        <VideoSekolah lang={lang} />
-        <EditSectionOverlay section="videos" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="space-y-6">
+          <div className="relative">
+            <Galeri items={content.galeri} lang={lang} />
+            <EditSectionOverlay section="galeri" />
+          </div>
+          <div className="relative">
+            <VideoSekolah lang={lang} />
+            <EditSectionOverlay section="videos" />
+          </div>
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

@@ -85,7 +85,14 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
         if (data.contact && (data.contact.telepon === '+62 812-3456-7890' || data.contact.telepon === '085604431706')) {
           data.contact.telepon = '085604431706';
         }
-        const merged = { ...defaultSchoolContent, ...data };
+        const merged = {
+          ...defaultSchoolContent,
+          ...data,
+          ppdb: {
+            ...defaultSchoolContent.ppdb,
+            ...(data.ppdb || {})
+          }
+        };
         if (!merged.agenda || !Array.isArray(merged.agenda)) {
           merged.agenda = defaultSchoolContent.agenda;
         }

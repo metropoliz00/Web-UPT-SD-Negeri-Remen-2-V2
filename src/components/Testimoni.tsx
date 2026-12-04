@@ -119,118 +119,129 @@ export default function Testimoni({ items, lang }: TestimoniProps) {
   };
 
   return (
-    <section id="testimoni" className="py-24 bg-brand-primary/5 dark:bg-slate-900 text-slate-900 dark:text-white relative overflow-hidden">
+    <section id="testimoni" className="py-14 sm:py-16 lg:py-20 bg-brand-primary/5 dark:bg-slate-900 text-slate-900 dark:text-white relative overflow-hidden">
       {/* Immersive background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,#60B5FF10,transparent_50%)] pointer-events-none" />
       <div className="absolute top-1/2 right-10 w-96 h-96 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
-        <div className="text-center mb-16 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
-            {lang === 'id' ? 'Suara Komunitas' : 'Testimonials'}
-          </span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-brand-navy dark:text-white text-glow">
-            {lang === 'id' ? 'Apa Kata Mereka Tentang Kami?' : 'What Our School Community Says'}
-          </h2>
-          <div className="h-1 w-20 bg-brand-primary mx-auto rounded-full" />
-        </div>
+      <div className="site-container relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Section Header & CTA */}
+          <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
+            <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block">
+              {lang === 'id' ? 'Suara Komunitas' : 'Testimonials'}
+            </span>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[2.125rem] tracking-tight leading-tight text-brand-navy dark:text-white text-glow text-balance">
+              {lang === 'id' ? 'Apa Kata Mereka Tentang Kami?' : 'What Our School Community Says'}
+            </h2>
+            <div className="h-1 w-20 bg-brand-primary mx-auto lg:mx-0 rounded-full" />
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-xl mx-auto lg:mx-0">
+              {lang === 'id'
+                ? 'Kesan, pengalaman, serta kepercayaan dari orang tua murid, alumni, dan masyarakat terhadap layanan pendidikan kami.'
+                : 'Impressions, experiences, and trust from parents, alumni, and the community regarding our educational services.'}
+            </p>
 
-        {totalItems > 0 ? (
-          <div className="relative">
-            {/* Quote mark decoration */}
-            <Quote className="absolute -top-10 -left-6 h-20 w-20 text-brand-primary/10 pointer-events-none" />
+            <div className="pt-2 flex justify-center lg:justify-start">
+              <button
+                onClick={() => {
+                  setSuccess(false);
+                  setIsOpen(true);
+                }}
+                className="group relative inline-flex items-center justify-center space-x-2 px-6 py-3.5 bg-gradient-to-r from-brand-primary to-indigo-600 hover:from-brand-primary/90 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-brand-primary/20 hover:shadow-xl hover:shadow-brand-primary/30 transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+              >
+                <MessageSquare className="h-4 w-4" />
+                <span>{lang === 'id' ? 'Kirim Suara Komunitas Anda' : 'Submit Your Feedback'}</span>
+              </button>
+            </div>
+          </div>
 
-            {/* Testimonial Active Card wrapper */}
-            <div className="glass-panel bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 p-8 sm:p-12 rounded-3xl shadow-xl dark:shadow-2xl backdrop-blur-md relative min-h-[300px] flex flex-col justify-between transition-all duration-500">
-              <div className="space-y-6">
-                {/* Star rating design */}
-                <div className="flex items-center space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4.5 w-4.5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
+          {/* Right Column: Active Testimonial Slider */}
+          <div className="lg:col-span-7">
+            {totalItems > 0 ? (
+              <div className="relative">
+                {/* Quote mark decoration */}
+                <Quote className="absolute -top-7 -left-4 h-16 w-16 text-brand-primary/10 pointer-events-none" />
 
-                {/* Speech */}
-                <p className="text-base sm:text-lg md:text-xl font-light italic leading-relaxed text-slate-600 dark:text-slate-300 break-words">
-                  "{allItems[safeActiveIndex].content}"
-                </p>
-              </div>
+                {/* Testimonial Active Card wrapper */}
+                <div className="glass-panel bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 p-6 sm:p-8 lg:p-10 rounded-2xl shadow-xl dark:shadow-2xl backdrop-blur-md relative min-h-[260px] flex flex-col justify-between transition-all duration-500">
+                  <div className="space-y-5">
+                    {/* Star rating design */}
+                    <div className="flex items-center space-x-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="h-4.5 w-4.5 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
 
-              {/* User Profile Info Footer */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-8 pt-6 border-t border-slate-100 dark:border-white/10">
-                <div className="flex items-center space-x-4">
-                  <div className="h-12 w-12 rounded-full overflow-hidden border-2 border-brand-primary shadow-inner bg-slate-100 flex-shrink-0">
-                    <img
-                      src={allItems[safeActiveIndex].avatar}
-                      alt={allItems[safeActiveIndex].name}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
+                    {/* Speech */}
+                    <p className="text-base sm:text-lg font-normal italic leading-relaxed text-slate-700 dark:text-slate-200 break-words">
+                      "{allItems[safeActiveIndex].content}"
+                    </p>
                   </div>
-                  <div>
-                    <h4 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-tight">
-                      {allItems[safeActiveIndex].name}
-                    </h4>
-                    <span className="text-xs text-brand-primary font-medium block">
-                      {allItems[safeActiveIndex].relation}
+
+                  {/* User Profile Info Footer */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-6 pt-5 border-t border-slate-100 dark:border-white/10">
+                    <div className="flex items-center space-x-3.5 min-w-0">
+                      <div className="h-12 w-12 rounded-full overflow-hidden border-2 border-brand-primary shadow-inner bg-slate-100 flex-shrink-0">
+                        <img
+                          src={allItems[safeActiveIndex].avatar}
+                          alt={allItems[safeActiveIndex].name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-tight break-words">
+                          {allItems[safeActiveIndex].name}
+                        </h4>
+                        <span className="text-xs text-brand-primary font-semibold block break-words">
+                          {allItems[safeActiveIndex].relation}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="text-[11px] font-bold uppercase tracking-wider bg-brand-orange text-white px-3 py-1 rounded-md inline-block max-w-full break-words">
+                      {allItems[safeActiveIndex].role}
                     </span>
                   </div>
                 </div>
 
-                <span className="text-[10px] font-extrabold uppercase tracking-widest bg-brand-orange text-white px-2.5 py-1 rounded-md">
-                  {allItems[safeActiveIndex].role}
-                </span>
-              </div>
-            </div>
+                {/* Sliding buttons & pagination dots */}
+                <div className="flex justify-center lg:justify-between items-center space-x-4 mt-6">
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={handlePrev}
+                      className="p-2.5 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 rounded-xl transition-colors cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      aria-label="Previous testimonial"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      onClick={handleNext}
+                      className="p-2.5 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 rounded-xl transition-colors cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                      aria-label="Next testimonial"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </div>
 
-            {/* Sliding buttons & pagination dots */}
-            <div className="flex justify-center items-center space-x-4 mt-8">
-              <button
-                onClick={handlePrev}
-                className="p-3 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 rounded-2xl transition-colors cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              
-              {/* Pagination dots */}
-              <div className="flex space-x-2 overflow-x-auto max-w-[150px] py-1 scrollbar-none">
-                {allItems.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all flex-shrink-0 cursor-pointer ${
-                      safeActiveIndex === idx ? 'w-8 bg-brand-primary' : 'w-2.5 bg-slate-300 dark:bg-white/20 hover:bg-slate-400 dark:hover:bg-white/45'
-                    }`}
-                  />
-                ))}
+                  {/* Pagination dots */}
+                  <div className="flex space-x-2 overflow-x-auto max-w-[180px] py-1 scrollbar-none">
+                    {allItems.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveIndex(idx)}
+                        className={`h-2.5 rounded-full transition-all flex-shrink-0 cursor-pointer ${
+                          safeActiveIndex === idx ? 'w-8 bg-brand-primary' : 'w-2.5 bg-slate-300 dark:bg-white/20 hover:bg-slate-400 dark:hover:bg-white/45'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
-
-              <button
-                onClick={handleNext}
-                className="p-3 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 rounded-2xl transition-colors cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
+            ) : (
+              <p className="text-center text-slate-500 italic">Belum ada testimoni.</p>
+            )}
           </div>
-        ) : (
-          <p className="text-center text-slate-500 italic">Belum ada testimoni.</p>
-        )}
-
-        {/* Action Button to Open Dialog */}
-        <div className="flex justify-center mt-12">
-          <button
-            onClick={() => {
-              setSuccess(false);
-              setIsOpen(true);
-            }}
-            className="group relative inline-flex items-center justify-center space-x-2 px-6 py-3.5 bg-gradient-to-r from-brand-primary to-indigo-600 hover:from-brand-primary/90 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg shadow-brand-primary/20 hover:shadow-xl hover:shadow-brand-primary/30 transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
-          >
-            <MessageSquare className="h-4.5 w-4.5" />
-            <span>{lang === 'id' ? 'Kirim Suara Komunitas Anda' : 'Submit Your Feedback'}</span>
-          </button>
         </div>
       </div>
 

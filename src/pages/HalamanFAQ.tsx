@@ -3,6 +3,7 @@ import FAQ from '../components/FAQ';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface FAQPageProps {
   content: SchoolContent;
@@ -18,10 +19,12 @@ export default function HalamanFAQ({ content, lang }: FAQPageProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <FAQ items={content.faq} lang={lang} />
-        <EditSectionOverlay section="faq" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="relative">
+          <FAQ items={content.faq} lang={lang} />
+          <EditSectionOverlay section="faq" />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

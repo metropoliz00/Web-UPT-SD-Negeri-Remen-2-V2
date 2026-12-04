@@ -8,6 +8,7 @@ import NumberCounter from './NumberCounter';
 import { RollingCounter } from './RollingCounter';
 import ClockWidget from './ClockWidget';
 import WeatherWidget from './WeatherWidget';
+import { getValidRegistrationLink } from '../utils/spmbLink';
 
 export function formatIndonesianDate(dateStr: string): string {
   if (!dateStr) return '';
@@ -55,6 +56,7 @@ export default function Hero({
 }: HeroProps) {
   const navigate = useNavigate();
   const { visitorCount, content } = useCMS();
+  const spmbRegistrationLink = getValidRegistrationLink(content?.ppdb?.registrationLink);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [typedText, setTypedText] = useState('');
   const [phraseIdx, setPhraseIdx] = useState(0);
@@ -141,22 +143,17 @@ export default function Hero({
   };
 
   return (
-    <section id="beranda" className="relative min-h-screen flex flex-col justify-between pt-16 overflow-hidden">
-      {/* Top right widgets */}
-      <div className="absolute top-32 right-4 z-50 flex gap-2">
-        <WeatherWidget lang={lang} />
-        <ClockWidget />
-      </div>
-      {/* Top Announcement Marquee Bar (Placed directly under the navbar, colored with bright theme colors - highly transparent) */}
-      <div className="w-full bg-white/30 dark:bg-slate-950/30 border-b border-white/20 dark:border-brand-primary/10 text-brand-navy dark:text-white py-2 px-4 z-30 shadow-sm relative backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto flex items-center overflow-hidden">
-          <div className="flex-shrink-0 bg-gradient-to-r from-brand-primary to-brand-primary/80 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md tracking-wider mr-3 shadow-sm flex items-center">
+    <section id="beranda" className="relative min-h-[calc(100vh-1rem)] flex flex-col justify-between pt-[4.5rem] sm:pt-20 overflow-hidden">
+      {/* Top Announcement Marquee Bar */}
+      <div className="w-full bg-white/40 dark:bg-slate-950/40 border-b border-white/30 dark:border-brand-primary/10 text-brand-navy dark:text-white py-2 z-30 shadow-sm relative backdrop-blur-md">
+        <div className="site-container flex items-center overflow-hidden">
+          <div className="flex-shrink-0 bg-gradient-to-r from-brand-primary to-brand-primary/80 text-white text-[11px] font-bold uppercase px-2.5 py-1 rounded-md tracking-wider mr-3 shadow-sm flex items-center whitespace-nowrap">
             <Volume2 className="h-3.5 w-3.5 mr-1 text-white animate-bounce" />
             {lang === 'id' ? 'Pengumuman' : 'Notice'}
           </div>
           <div className="relative w-full overflow-hidden whitespace-nowrap">
             <div 
-              className="inline-block pl-4 text-xs font-semibold tracking-wide"
+              className="inline-block pl-4 text-xs sm:text-[13px] font-semibold tracking-wide"
               style={{ 
                 animation: `marquee ${runningTextSpeed || 25}s linear infinite`
               }}
@@ -187,25 +184,31 @@ export default function Hero({
       <div className="absolute top-1/4 left-10 w-48 h-48 bg-brand-primary/20 rounded-full blur-3xl animate-float-slow z-10 pointer-events-none" />
       <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-brand-orange/15 rounded-full blur-3xl animate-float-medium z-10 pointer-events-none" />
 
+      {/* Top right widgets aligned cleanly with wide container */}
+      <div className="relative z-30 site-container pt-3 flex flex-wrap justify-between sm:justify-end items-center gap-2">
+        <WeatherWidget lang={lang} />
+        <ClockWidget />
+      </div>
+
       {/* Hero Core Content */}
-      <div className="relative z-20 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex-grow flex items-center pt-16 md:pt-24 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
+      <div className="relative z-20 site-container flex-grow flex items-center pt-4 pb-10 lg:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center w-full">
           {/* Text Content */}
-          <div className="lg:col-span-7 space-y-6 md:space-y-8">
+          <div className="lg:col-span-7 space-y-5 md:space-y-6 min-w-0">
             {/* Welcome Greeting Banner */}
-            <div className="space-y-1.5 border-l-4 border-brand-primary pl-4 py-1">
-              <span className="block text-xl sm:text-2xl md:text-3xl font-display font-bold text-brand-primary tracking-widest uppercase">
+            <div className="space-y-1 sm:space-y-1.5 border-l-4 sm:border-l-[5px] border-brand-primary pl-4 sm:pl-5 py-1">
+              <span className="block text-base sm:text-xl md:text-2xl xl:text-[1.65rem] font-display font-extrabold text-brand-primary tracking-wider uppercase leading-snug">
                 {lang === 'id' ? 'Selamat Datang' : 'Welcome To'}
               </span>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-black tracking-tight uppercase leading-tight">
+              <h2 className="text-[1.65rem] sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[3.1rem] font-display font-extrabold tracking-tight uppercase leading-[1.12] break-words">
                 {lang === 'id' ? (
                   <>
                     <span className="bg-clip-text text-transparent bg-gradient-to-b from-blue-400 to-blue-600">Di</span>{' '}
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-yellow-300 to-yellow-600">UPT</span>{' '}
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-red-400 to-red-700">SD</span>{' '}
+                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-yellow-400 to-yellow-600">UPT</span>{' '}
+                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-red-500 to-red-700">SD</span>{' '}
                     <span className="bg-clip-text text-transparent bg-gradient-to-b from-sky-400 to-sky-600">Negeri</span>{' '}
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-gray-600 to-gray-900">Remen</span>{' '}
-                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-yellow-300 to-yellow-600">2</span>
+                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-slate-700 to-slate-900 dark:from-slate-200 dark:to-white">Remen</span>{' '}
+                    <span className="bg-clip-text text-transparent bg-gradient-to-b from-yellow-400 to-yellow-600">2</span>
                   </>
                 ) : 'At UPT SD Negeri Remen 2'}
               </h2>
@@ -213,20 +216,20 @@ export default function Hero({
 
             {/* Core Stats Counter Section */}
             <div className="relative z-30 w-full">
-              <div className="grid grid-cols-4 gap-1 sm:gap-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-lg rounded-2xl p-2 sm:p-4 border border-white/50 dark:border-white/10">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md shadow-lg rounded-2xl p-3.5 sm:p-4 border border-white/60 dark:border-white/10">
                 {stats.map((stat, idx) => (
-                  <div key={stat.id} className="text-center space-y-1 relative group px-0.5 sm:px-2 flex flex-col items-center justify-center">
+                  <div key={stat.id} className="text-center space-y-1 relative group px-1 sm:px-2 flex flex-col items-center justify-center min-w-0">
                     {idx > 0 && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-px h-6 sm:h-8 bg-slate-200 dark:bg-slate-800" />
+                      <div className="hidden sm:block absolute left-0 top-1/2 -translate-y-1/2 w-px h-8 bg-slate-200 dark:bg-slate-800" />
                     )}
                     <div className="flex justify-center mb-0.5 group-hover:scale-110 transition-transform duration-300">
                       {getStatIcon(idx)}
                     </div>
-                    <div className="font-display font-black text-xs sm:text-lg md:text-xl text-brand-navy dark:text-white leading-none">
+                    <div className="font-display font-extrabold text-lg sm:text-xl lg:text-2xl text-brand-navy dark:text-white leading-none tabular-nums">
                       <NumberCounter value={stat.value} />
                       {stat.suffix && <span className="text-brand-primary">{stat.suffix}</span>}
                     </div>
-                    <div className="text-[7px] sm:text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider sm:tracking-widest leading-tight whitespace-normal break-words max-w-full">
+                    <div className="text-[11px] uppercase font-semibold text-slate-500 dark:text-slate-400 tracking-wide leading-tight whitespace-normal break-words max-w-full">
                       {stat.label}
                     </div>
                   </div>
@@ -234,40 +237,52 @@ export default function Hero({
               </div>
             </div>
 
-            <div className="inline-flex items-center space-x-2 bg-brand-light/50 dark:bg-brand-primary/15 border border-brand-primary/30 rounded-full px-4 py-1.5 backdrop-blur-sm">
+            <div className="inline-flex items-center space-x-2 bg-brand-light/50 dark:bg-brand-primary/15 border border-brand-primary/30 rounded-full px-3.5 py-1 backdrop-blur-sm">
               <span className="flex h-2 w-2 rounded-full bg-brand-primary animate-ping" />
-              <span className="text-xs sm:text-sm font-bold text-brand-navy dark:text-brand-light tracking-widest uppercase">
+              <span className="text-xs font-bold text-brand-navy dark:text-brand-light tracking-wider uppercase">
                 {lang === 'id' ? 'Sekolah Ramah' : 'Sekolah Ramah'}
               </span>
             </div>
 
-            <div className="space-y-4">
-              <h2 className="text-sm font-black uppercase tracking-widest text-brand-orange">{heroTitle}</h2>
-              <h1 className={`font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-[1.1] text-glow ${phraseIdx === 1 ? 'text-brand-primary' : 'text-brand-navy dark:text-white'}`}>
+            <div className="space-y-3">
+              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-brand-orange">{heroTitle}</h2>
+              <h1 className={`font-display font-extrabold text-[1.35rem] sm:text-2xl md:text-3xl xl:text-[2.35rem] tracking-tight leading-[1.2] sm:leading-[1.15] text-glow min-h-[3.6em] sm:min-h-[2.4em] break-words ${phraseIdx === 1 ? 'text-brand-primary' : 'text-brand-navy dark:text-white'}`}>
                 {typedText}
-                <span className="inline-block w-1.5 h-10 ml-1 bg-brand-primary animate-pulse" />
+                <span className="inline-block w-1.5 h-5 sm:h-8 ml-1 align-middle bg-brand-primary animate-pulse" />
               </h1>
-              <p className="text-base sm:text-lg md:text-xl text-slate-500 dark:text-slate-300 font-medium max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-300 font-normal max-w-2xl leading-relaxed">
                 {lang === 'id' ? heroSubtitle : "Integrating global technology curriculum, outstanding character, Adiwiyata environment, and deep local heritage."}
               </p>
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-              <button
-                onClick={() => navigate('/spmb')}
-                className="group flex items-center justify-center space-x-2 px-8 py-4 bg-gradient-to-r from-brand-navy to-brand-primary hover:from-brand-primary hover:to-brand-navy text-white font-bold rounded-2xl shadow-xl shadow-blue-200 dark:shadow-none hover:scale-105 transition-all duration-300 cursor-pointer"
-              >
-                <span>{lang === 'id' ? 'Daftar SPMB Online' : 'Apply Admissions'}</span>
-                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </button>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1">
+              {spmbRegistrationLink && !spmbRegistrationLink.startsWith('/') ? (
+                <a
+                  href={spmbRegistrationLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group w-full sm:w-auto flex items-center justify-center space-x-2 px-6 py-3.5 bg-gradient-to-r from-brand-navy to-brand-primary hover:from-brand-primary hover:to-brand-navy text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-200/60 dark:shadow-none hover:scale-[1.02] transition-all duration-300 cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'Daftar SPMB Online' : 'Apply Admissions'}</span>
+                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                </a>
+              ) : (
+                <button
+                  onClick={() => navigate(spmbRegistrationLink || '/spmb')}
+                  className="group w-full sm:w-auto flex items-center justify-center space-x-2 px-6 py-3.5 bg-gradient-to-r from-brand-navy to-brand-primary hover:from-brand-primary hover:to-brand-navy text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-200/60 dark:shadow-none hover:scale-[1.02] transition-all duration-300 cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'Daftar SPMB Online' : 'Apply Admissions'}</span>
+                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                </button>
+              )}
               
               <button
                 onClick={() => navigate('/profil', { state: { scrollTo: 'virtual-tour' } })}
-                className="group flex items-center justify-center space-x-2 px-8 py-4 bg-white dark:bg-white/15 border border-blue-100 dark:border-white/20 hover:border-blue-200 text-brand-navy dark:text-white font-bold rounded-2xl shadow-sm hover:scale-105 transition-all duration-300 cursor-pointer"
+                className="group w-full sm:w-auto flex items-center justify-center space-x-2 px-6 py-3.5 bg-white dark:bg-white/15 border border-blue-100 dark:border-white/20 hover:border-blue-200 text-brand-navy dark:text-white text-sm font-bold rounded-xl shadow-sm hover:scale-[1.02] transition-all duration-300 cursor-pointer"
               >
-                <div className="p-1 bg-brand-light/30 dark:bg-white/20 rounded-lg">
-                  <Play className="h-4 w-4 fill-brand-navy dark:fill-white text-brand-navy dark:text-white" />
+                <div className="p-1 bg-brand-light/30 dark:bg-white/20 rounded-lg shrink-0">
+                  <Play className="h-3.5 w-3.5 fill-brand-navy dark:fill-white text-brand-navy dark:text-white" />
                 </div>
                 <span>{lang === 'id' ? 'Virtual Tour 360°' : '360° Virtual Tour'}</span>
               </button>
@@ -275,28 +290,28 @@ export default function Hero({
           </div>
 
           {/* Interactive Live Info Dashboard Card (Bento element) */}
-          <div className="lg:col-span-5 w-full">
+          <div className="lg:col-span-5 w-full min-w-0">
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="rounded-3xl p-6 sm:p-8 shadow-2xl relative border border-white/60 dark:border-white/10 bg-white/80 dark:bg-slate-950/45 text-slate-800 dark:text-white overflow-hidden backdrop-blur-md"
+              className="rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xl relative border border-white/60 dark:border-white/10 bg-white/85 dark:bg-slate-950/55 text-slate-800 dark:text-white overflow-hidden backdrop-blur-md"
             >
               {/* Card top banner */}
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-brand-primary">{lang === 'id' ? 'Info Terkini' : 'Latest Info'}</span>
-                <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-white/10 rounded-full px-3 py-1">
-                  <Eye className="h-3.5 w-3.5 text-brand-primary" />
+                <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-white/10 rounded-full px-3 py-1 tabular-nums">
+                  <Eye className="h-3.5 w-3.5 text-brand-primary shrink-0" />
                   <span>Visitor: <strong className="font-semibold"><RollingCounter value={visitorCount} /></strong></span>
                 </div>
               </div>
 
-              <h3 className="font-display font-bold text-lg sm:text-xl mb-4 text-brand-navy dark:text-white">
+              <h3 className="font-display font-bold text-base sm:text-lg mb-4 text-brand-navy dark:text-white">
                 {lang === 'id' ? 'Agenda & Kegiatan Pekan Ini' : 'This Week\'s Agenda'}
               </h3>
 
               {/* Agenda Mini Schedule */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {content && content.agenda && content.agenda.length > 0 ? (
                   content.agenda.map((item, idx) => {
                     // Dynamic colorful styles for the agenda date badge
@@ -322,16 +337,16 @@ export default function Hero({
                     return (
                       <div 
                         key={item.id || idx} 
-                        className="flex flex-col sm:flex-row sm:items-start space-y-2 sm:space-y-0 sm:space-x-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-all duration-300"
+                        className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3 p-3.5 rounded-xl bg-slate-50/90 dark:bg-white/5 border border-slate-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-all duration-300"
                       >
                         <div className="flex-shrink-0">
-                          <span className={`inline-block px-2.5 py-1 rounded-lg text-xs font-black tracking-tight whitespace-nowrap ${getBadgeStyles(item.color, idx)}`}>
+                          <span className={`inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-tight whitespace-nowrap tabular-nums ${getBadgeStyles(item.color, idx)}`}>
                             {formatIndonesianDate(item.date)}
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-sm font-bold text-brand-navy dark:text-white leading-snug break-words">{item.title}</h4>
-                          <p className="text-xs text-slate-500 dark:text-slate-300 mt-1 break-words">{item.description}</p>
+                          <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-300 mt-1 break-words leading-relaxed">{item.description}</p>
                         </div>
                       </div>
                     );

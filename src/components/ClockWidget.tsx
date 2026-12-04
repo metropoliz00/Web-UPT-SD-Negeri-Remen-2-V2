@@ -30,11 +30,11 @@ export default function ClockWidget({ className = "" }: { className?: string }) 
   }).format(time).replace(/\./g, ':');
 
   return (
-    <div className={`flex items-center space-x-2.5 text-xs font-semibold text-black bg-white/30 dark:bg-slate-800/30 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/50 dark:border-slate-800/60 whitespace-nowrap ${className}`}>
+    <div className={`flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 bg-white/75 dark:bg-slate-900/75 backdrop-blur-sm px-2.5 sm:px-3 py-1.5 rounded-xl border border-white/60 dark:border-slate-800/60 whitespace-nowrap ${className}`}>
       <Clock className="h-4 w-4 text-brand-primary flex-shrink-0" />
       <div className="flex flex-col items-start leading-tight">
         <span>{formatDay}, {formatDate}</span>
-        <span className="text-[10px] text-slate-500 font-bold tracking-wide mt-0.5">{formatTime} WIB</span>
+        <span className="text-[10px] text-slate-600 dark:text-slate-300 font-bold tracking-wide mt-0.5 tabular-nums">{formatTime} WIB</span>
       </div>
     </div>
   );

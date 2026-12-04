@@ -5,6 +5,7 @@ import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
 import DocumentTable from '../components/DocumentTable';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface AkademikProps {
   content: SchoolContent;
@@ -20,19 +21,21 @@ export default function Akademik({ content, lang }: AkademikProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <Programs programs={content.programs} lang={lang} />
-        <EditSectionOverlay section="programs" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="space-y-6">
+          <div className="relative">
+            <Programs programs={content.programs} lang={lang} />
+            <EditSectionOverlay section="programs" />
+          </div>
 
-      <div className="relative">
-        <Guru items={content.guru} lang={lang} />
-        <EditSectionOverlay section="guru" />
-      </div>
-      
-      <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto pb-16">
-        <DocumentTable dokumen={content.dokumen} title={lang === 'id' ? 'Dokumen Akademik' : 'Academic Documents'} />
-      </div>
+          <div className="relative">
+            <Guru items={content.guru} lang={lang} />
+            <EditSectionOverlay section="guru" />
+          </div>
+
+          <DocumentTable dokumen={content.dokumen} title={lang === 'id' ? 'Dokumen Akademik' : 'Academic Documents'} />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

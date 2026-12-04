@@ -4,6 +4,7 @@ import Keunggulan from '../components/Keunggulan';
 import Berita from '../components/Berita';
 import Testimoni from '../components/Testimoni';
 import SPMB from '../components/SPMB';
+import PageWithSidebar from '../components/PageWithSidebar';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
@@ -37,25 +38,29 @@ export default function Home({ content, lang }: HomeProps) {
         <EditSectionOverlay section="hero" />
       </div>
 
-      <div className="relative">
-        <Keunggulan items={content.keunggulan} lang={lang} />
-        <EditSectionOverlay section="keunggulan" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="space-y-6">
+          <div className="relative">
+            <Keunggulan items={content.keunggulan} lang={lang} />
+            <EditSectionOverlay section="keunggulan" />
+          </div>
 
-      <div className="relative">
-        <Berita items={content.berita.slice(0, 3)} lang={lang} />
-        <EditSectionOverlay section="berita" />
-      </div>
+          <div className="relative">
+            <Berita items={content.berita.slice(0, 3)} lang={lang} />
+            <EditSectionOverlay section="berita" />
+          </div>
 
-      <div className="relative">
-        <Testimoni items={content.testimoni} lang={lang} />
-        <EditSectionOverlay section="testimoni" />
-      </div>
+          <div className="relative">
+            <Testimoni items={content.testimoni} lang={lang} />
+            <EditSectionOverlay section="testimoni" />
+          </div>
 
-      <div className="relative">
-        <SPMB config={content.ppdb} lang={lang} />
-        <EditSectionOverlay section="ppdb" />
-      </div>
+          <div className="relative">
+            <SPMB config={content.ppdb} lang={lang} />
+            <EditSectionOverlay section="ppdb" />
+          </div>
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

@@ -24,21 +24,21 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
   const remainingParagraphs = paragraphs.slice(2);
 
   return (
-    <section id="profil" className="py-24 bg-slate-50 dark:bg-slate-900/30 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="profil" className="py-14 sm:py-16 lg:py-20 bg-slate-50 dark:bg-slate-900/30 overflow-hidden">
+      <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block mb-1">
             {lang === 'id' ? 'Profil Sekolah' : 'School Profile'}
           </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl text-brand-navy dark:text-white tracking-tight">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[2.125rem] text-brand-navy dark:text-white tracking-tight leading-tight text-balance">
             {lang === 'id' ? 'Selayang Pandang UPT SD Negeri Remen 2' : 'Overview of UPT SD Negeri Remen 2'}
           </h2>
           
-          <div className="flex justify-center mt-2 pb-2">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-sm font-bold rounded-full shadow-sm">
-              <Award className="h-4.5 w-4.5" />
+          <div className="flex justify-center pt-1 pb-1">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-bold rounded-full shadow-sm">
+              <Award className="h-4 w-4" />
               {lang === 'id' ? 'Akreditasi: BAIK (B)' : 'Accreditation: GOOD (B)'}
             </span>
           </div>
@@ -47,11 +47,11 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
         </div>
 
         {/* 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
           {/* Left Column: Interactive School Video Thumbnail & History Timeline */}
           <div className="lg:col-span-6 space-y-8">
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl group cursor-pointer aspect-video" onClick={() => setShowVideoModal(true)}>
+            <div className="relative rounded-2xl overflow-hidden shadow-xl group cursor-pointer aspect-video" onClick={() => setShowVideoModal(true)}>
               <img
                 src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200"
                 alt="Siswa SD Negeri Remen 2"
@@ -62,43 +62,43 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
               
               {/* Play Button Widget */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-20 w-20 bg-brand-primary/90 text-white rounded-full flex items-center justify-center shadow-2xl group-hover:bg-brand-primary transition-all duration-300 group-hover:scale-110">
-                  <span className="block border-t-[10px] border-t-transparent border-b-[10px] border-b-transparent border-l-[18px] border-l-white ml-1.5" />
+                <div className="h-16 w-16 sm:h-20 sm:w-20 bg-brand-primary/90 text-white rounded-full flex items-center justify-center shadow-2xl group-hover:bg-brand-primary transition-all duration-300 group-hover:scale-110">
+                  <span className="block border-t-[9px] border-t-transparent border-b-[9px] border-b-transparent border-l-[16px] border-l-white ml-1" />
                 </div>
               </div>
 
               {/* Bottom tag */}
-              <div className="absolute bottom-4 left-6">
-                <span className="text-xs font-extrabold tracking-widest uppercase bg-brand-orange text-white px-3 py-1 rounded-md">
+              <div className="absolute bottom-4 left-5 right-5">
+                <span className="text-xs font-bold tracking-widest uppercase bg-brand-orange text-white px-3 py-1 rounded-md inline-block">
                   {lang === 'id' ? 'Video Profil 2026' : 'School Profile Video'}
                 </span>
-                <p className="text-xs text-slate-200 mt-1 font-semibold">{lang === 'id' ? 'Saksikan sekilas lingkungan belajar kami' : 'Take a glimpse at our school environment'}</p>
+                <p className="text-xs text-slate-100 mt-1.5 font-medium leading-snug">{lang === 'id' ? 'Saksikan sekilas lingkungan belajar kami' : 'Take a glimpse at our school environment'}</p>
               </div>
             </div>
 
             {/* School History Timeline Section */}
-            <div className="space-y-6">
-              <h3 className="font-display font-semibold text-xl text-slate-800 dark:text-white flex items-center space-x-2">
-                <Clock className="h-5.5 w-5.5 text-brand-primary" />
+            <div className="space-y-5">
+              <h3 className="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white flex items-center space-x-2">
+                <Clock className="h-5 w-5 text-brand-primary" />
                 <span>{lang === 'id' ? 'Linimasa Sejarah Sekolah' : 'Historical Timeline'}</span>
               </h3>
 
               {/* Vertical Timeline Tree */}
-              <div className="relative pl-6 border-l border-brand-primary/30 space-y-6">
-                {timeline.map((item, idx) => (
+              <div className="relative pl-6 border-l border-brand-primary/30 space-y-5">
+                {timeline.map((item) => (
                   <div key={item.id} className="relative group">
                     {/* Circle Node indicator */}
                     <div className="absolute -left-[31px] top-1 h-4.5 w-4.5 rounded-full bg-white dark:bg-slate-900 border-2 border-brand-primary group-hover:bg-brand-primary transition-all duration-300 shadow-md flex items-center justify-center">
                       <div className="h-1.5 w-1.5 rounded-full bg-brand-primary group-hover:bg-white" />
                     </div>
                     <div>
-                      <span className="inline-block text-xs font-extrabold text-brand-primary bg-brand-primary/10 rounded px-2 py-0.5 mb-1 tracking-wider">
+                      <span className="inline-block text-xs font-bold text-brand-primary bg-brand-primary/10 rounded px-2 py-0.5 mb-1 tracking-wider tabular-nums">
                         {item.year}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
+                      <h4 className="text-sm sm:text-[15px] font-bold text-slate-800 dark:text-white leading-snug">
                         {item.title}
                       </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed font-light">
+                      <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed font-normal">
                         {item.description}
                       </p>
                     </div>
@@ -109,40 +109,42 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
           </div>
 
           {/* Right Column: Headmaster Welcoming Message (Sambutan) */}
-          <div className="lg:col-span-6 bg-white dark:bg-slate-900 shadow-xl border border-slate-100 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pb-6 border-b border-slate-100 dark:border-slate-800">
-              <div className="h-48 w-32 rounded-2xl overflow-hidden shadow-md flex-shrink-0 border-2 border-brand-primary">
+          <div className="lg:col-span-6 bg-white dark:bg-slate-900 shadow-xl border border-slate-200/70 dark:border-slate-800/80 rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left space-y-4 sm:space-y-0 sm:space-x-5 pb-5 border-b border-slate-100 dark:border-slate-800">
+              <div className="h-44 w-32 rounded-2xl overflow-hidden shadow-md flex-shrink-0 border-2 border-brand-primary bg-slate-100 dark:bg-slate-800">
                 <img
                   src={headmasterPhoto}
                   alt={headmasterName}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs text-brand-orange font-bold tracking-widest uppercase mb-1">
                   {headmasterTitle}
                 </p>
-                <h3 className="font-display font-black text-xl text-brand-navy dark:text-white">
+                <h3 className="font-display font-extrabold text-xl text-brand-navy dark:text-white leading-snug">
                   {headmasterName}
                 </h3>
               </div>
             </div>
 
             {/* Welcoming Speech Content */}
-            <div className="space-y-4 text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-light">
+            <div className="space-y-4 text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-normal">
               {/* Initial static text */}
               {initialParagraphs.map((p, idx) => (
                 <p key={idx} className="whitespace-pre-line">{p}</p>
               ))}
 
               {/* Expander Container */}
-              <div className={`transition-all duration-700 ease-in-out overflow-hidden ${
-                isSpeechExpanded ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+              <div className={`grid transition-all duration-500 ease-in-out ${
+                isSpeechExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
               }`}>
-                <div className="space-y-4 pt-4">
-                  {remainingParagraphs.map((p, idx) => (
-                    <p key={idx} className="whitespace-pre-line">{p}</p>
-                  ))}
+                <div className="overflow-hidden">
+                  <div className="space-y-4 pt-2">
+                    {remainingParagraphs.map((p, idx) => (
+                      <p key={idx} className="whitespace-pre-line">{p}</p>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -157,11 +159,11 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
             </div>
 
             {/* Quote of the School */}
-            <div className="p-4 bg-brand-cream/40 dark:bg-slate-800/50 rounded-2xl border-l-4 border-brand-orange">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-brand-orange block mb-1">
+            <div className="p-4 bg-brand-cream/40 dark:bg-slate-800/50 rounded-xl border border-brand-orange/20">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange block mb-1">
                 {lang === 'id' ? 'Motto Sekolah' : 'School Motto'}
               </span>
-              <p className="font-display font-medium text-slate-800 dark:text-white italic text-xs sm:text-sm">
+              <p className="font-display font-medium text-slate-800 dark:text-white italic text-sm">
                 "{lang === 'id' 
                   ? 'Menyemai Karakter Mulia, Membuka Jendela Dunia Berbasis Literasi Digital, untuk Hari Esok yang Gemilang.' 
                   : 'Sowing Noble Character, Opening the World Windows via Digital Literacy, for a Glorious Tomorrow.'
@@ -172,29 +174,29 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
         </div>
 
         {/* Vision, Mission, & Goals Grid */}
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Visi */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div className="h-14 w-14 bg-brand-primary/10 rounded-2xl flex items-center justify-center mb-6">
-              <Award className="h-8 w-8 text-brand-primary" />
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div className="h-12 w-12 bg-brand-primary/10 rounded-xl flex items-center justify-center mb-5">
+              <Award className="h-7 w-7 text-brand-primary" />
             </div>
-            <h3 className="font-display font-black text-2xl text-brand-navy dark:text-white mb-4">
+            <h3 className="font-display font-extrabold text-xl sm:text-2xl text-brand-navy dark:text-white mb-3">
               {lang === 'id' ? 'Visi Sekolah' : 'School Vision'}
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-medium italic">
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium italic">
               "{visi}"
             </p>
           </div>
 
           {/* Misi */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div className="h-14 w-14 bg-brand-orange/10 rounded-2xl flex items-center justify-center mb-6">
-              <CheckCircle className="h-8 w-8 text-brand-orange" />
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div className="h-12 w-12 bg-brand-orange/10 rounded-xl flex items-center justify-center mb-5">
+              <CheckCircle className="h-7 w-7 text-brand-orange" />
             </div>
-            <h3 className="font-display font-black text-2xl text-brand-navy dark:text-white mb-4">
+            <h3 className="font-display font-extrabold text-xl sm:text-2xl text-brand-navy dark:text-white mb-3">
               {lang === 'id' ? 'Misi Sekolah' : 'School Mission'}
             </h3>
-            <ol className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed space-y-3 list-decimal pl-5">
+            <ol className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2.5 list-decimal pl-5 font-normal">
               {misi.split('\n').filter(line => line.trim()).map((line, idx) => (
                 <li key={idx} className="pl-1">
                   {line.replace(/^\d+[\.\)]\s*/, '')}
@@ -204,14 +206,14 @@ export default function Profile({ headmasterName, headmasterTitle, headmasterSpe
           </div>
 
           {/* Tujuan */}
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-            <div className="h-14 w-14 bg-brand-navy/10 dark:bg-white/10 rounded-2xl flex items-center justify-center mb-6">
-              <BookOpen className="h-8 w-8 text-brand-navy dark:text-white" />
+          <div className="bg-white dark:bg-slate-900 p-6 sm:p-7 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div className="h-12 w-12 bg-brand-navy/10 dark:bg-white/10 rounded-xl flex items-center justify-center mb-5">
+              <BookOpen className="h-7 w-7 text-brand-navy dark:text-white" />
             </div>
-            <h3 className="font-display font-black text-2xl text-brand-navy dark:text-white mb-4">
+            <h3 className="font-display font-extrabold text-xl sm:text-2xl text-brand-navy dark:text-white mb-3">
               {lang === 'id' ? 'Tujuan Sekolah' : 'School Goals'}
             </h3>
-            <ol className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed space-y-3 list-decimal pl-5">
+            <ol className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2.5 list-decimal pl-5 font-normal">
               {tujuan.split('\n').filter(line => line.trim()).map((line, idx) => (
                 <li key={idx} className="pl-1">
                   {line.replace(/^\d+[\.\)]\s*/, '')}

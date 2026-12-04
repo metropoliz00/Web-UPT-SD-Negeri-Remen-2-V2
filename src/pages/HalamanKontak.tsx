@@ -3,6 +3,7 @@ import Kontak from '../components/Kontak';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface KontakProps {
   content: SchoolContent;
@@ -18,10 +19,12 @@ export default function HalamanKontak({ content, lang }: KontakProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <Kontak info={content.contact} lang={lang} />
-        <EditSectionOverlay section="contact" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="relative">
+          <Kontak info={content.contact} lang={lang} />
+          <EditSectionOverlay section="contact" />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

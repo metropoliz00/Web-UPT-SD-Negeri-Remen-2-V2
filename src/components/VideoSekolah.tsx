@@ -26,19 +26,19 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
   }, [videosList, activeVideo]);
 
   return (
-    <section id="video-sekolah" className="py-24 bg-slate-50 dark:bg-slate-900/25 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="video-sekolah" className="py-14 sm:py-16 lg:py-20 bg-slate-50 dark:bg-slate-900/25 overflow-hidden">
+      <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
+        <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
+          <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
             {lang === 'id' ? 'Video Hub' : 'Video Channel'}
           </span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-slate-800 dark:text-white tracking-tight">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-slate-800 dark:text-white tracking-tight">
             {lang === 'id' ? 'Kanal Video Pembelajaran & Kegiatan' : 'Our Official Video Hub'}
           </h2>
           <div className="h-1 w-20 bg-brand-primary mx-auto rounded-full" />
-          <p className="text-sm text-slate-500 dark:text-slate-400 font-light max-w-xl mx-auto">
+          <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 font-normal max-w-2xl mx-auto">
             {lang === 'id'
               ? 'Saksikan secara audio visual program pembelajaran digital, proyek pameran, dan kreativitas siswa kami.'
               : 'Witness through audio-visual our digital programs, project exhibitions, and student achievements.'
@@ -47,7 +47,7 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
         </div>
 
         {videosList.length === 0 ? (
-          <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+          <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
             <MonitorPlay className="h-12 w-12 text-slate-300 mx-auto mb-3 animate-pulse" />
             <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
               {lang === 'id' ? 'Belum ada video pembelajaran yang ditambahkan.' : 'No videos added yet.'}
@@ -55,13 +55,13 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
           </div>
         ) : (
           /* Video Player Layout */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
             {/* Main Central Embed Video Player */}
             <div className="lg:col-span-8 space-y-4">
               {activeVideo && (
                 <>
-                  <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-black border border-slate-200 dark:border-slate-800">
+                  <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-black border border-slate-200 dark:border-slate-800">
                     {/* Responsive Iframe embed */}
                     <iframe
                       className="absolute inset-0 w-full h-full"
@@ -73,16 +73,16 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
                   </div>
                   
                   {/* Playing Title and Category */}
-                  <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-2.5 py-1 rounded-md">
+                  <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-2.5 py-0.5 rounded-md">
                         {activeVideo.category}
                       </span>
-                      <h3 className="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-white">
+                      <h3 className="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-white leading-snug">
                         {activeVideo.title}
                       </h3>
                     </div>
-                    <div className="flex-shrink-0 text-xs text-slate-400 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-700 font-mono">
+                    <div className="flex-shrink-0 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-700 font-mono tabular-nums">
                       Duration: {activeVideo.duration} mins
                     </div>
                   </div>
@@ -92,12 +92,12 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
 
             {/* Sidebar Clickable Video Thumbnails */}
             <div className="lg:col-span-4 space-y-4">
-              <h3 className="font-display font-semibold text-xs uppercase tracking-widest text-slate-400 flex items-center space-x-2">
-                <MonitorPlay className="h-4.5 w-4.5 text-brand-primary" />
+              <h3 className="font-display font-bold text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center space-x-2">
+                <MonitorPlay className="h-4 w-4 text-brand-primary" />
                 <span>{lang === 'id' ? 'Daftar Putar Video' : 'Video Playlist'}</span>
               </h3>
 
-              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-2">
+              <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1.5">
                 {videosList.map((video) => {
                   const isActive = activeVideo?.id === video.id;
                   return (
@@ -125,16 +125,16 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
                       </div>
 
                       {/* Text Details */}
-                      <div className="space-y-1 flex-grow">
-                        <span className="text-[9px] font-extrabold uppercase tracking-widest text-brand-primary block leading-none">
+                      <div className="space-y-1 flex-grow min-w-0">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-brand-primary block leading-none">
                           {video.category}
                         </span>
-                        <h4 className={`text-xs font-bold leading-snug line-clamp-2 ${
-                          isActive ? 'text-brand-primary' : 'text-slate-800 dark:text-slate-200'
+                        <h4 className={`text-[13px] font-bold leading-snug line-clamp-2 ${
+                          isActive ? 'text-brand-primary' : 'text-slate-800 dark:text-slate-100'
                         }`}>
                           {video.title}
                         </h4>
-                        <span className="text-[10px] font-medium text-slate-400 block leading-none">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums block leading-none">
                           ⏱ {video.duration} mins
                         </span>
                       </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import CalendarComponent from '../components/CalendarComponent';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface KalenderProps {
   content: SchoolContent;
@@ -15,14 +16,14 @@ export default function Kalender({ content, lang }: KalenderProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
-      className="pt-24 pb-12 px-4"
+      className="pt-20 pb-8"
     >
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6 text-brand-navy dark:text-white">
+      <PageWithSidebar lang={lang}>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold mb-6 text-brand-navy dark:text-white tracking-tight">
           {lang === 'id' ? 'Kalender Agenda Sekolah' : 'School Agenda Calendar'}
         </h1>
         <CalendarComponent lang={lang} agenda={content.agenda} />
-      </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

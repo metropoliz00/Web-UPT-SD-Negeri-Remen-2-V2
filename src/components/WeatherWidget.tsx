@@ -142,7 +142,7 @@ export default function WeatherWidget({ className = "", lang = 'id' }: WeatherWi
 
   return (
     <div 
-      className={`flex items-center space-x-2 text-xs font-semibold text-black bg-white/30 dark:bg-slate-800/30 backdrop-blur-sm hover:bg-white/50 dark:hover:bg-slate-800/50 px-2.5 py-1.5 rounded-xl border border-white/50 dark:border-slate-800/60 transition-all duration-300 whitespace-nowrap group ${className}`}
+      className={`flex items-center space-x-2 text-[11px] sm:text-xs font-semibold text-slate-800 dark:text-slate-100 bg-white/75 dark:bg-slate-900/75 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-white/60 dark:border-slate-800/60 transition-all duration-300 group max-w-full ${className}`}
       title={lang === 'id' ? `Cuaca Real-time di ${locationName}` : `Real-time weather in ${locationName}`}
     >
       <div className="flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -152,12 +152,12 @@ export default function WeatherWidget({ className = "", lang = 'id' }: WeatherWi
           weather.icon
         )}
       </div>
-      <div className="flex flex-col items-start leading-tight">
-        <span className="font-bold flex items-center gap-1">
+      <div className="flex flex-col items-start leading-tight min-w-0">
+        <span className="font-bold flex items-center gap-1 tabular-nums">
           {loading ? '--' : `${temp}°C`}
-          <span className="text-[9px] text-slate-400 dark:text-slate-500 font-normal max-w-[80px] truncate">{locationName}</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[96px] sm:max-w-none">{locationName}</span>
         </span>
-        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">
+        <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium tracking-wide">
           {loading ? (lang === 'id' ? 'Memuat...' : 'Loading...') : weather.label}
         </span>
       </div>

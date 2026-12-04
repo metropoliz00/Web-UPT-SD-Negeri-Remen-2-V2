@@ -3,6 +3,7 @@ import Berita from '../components/Berita';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface BeritaProps {
   content: SchoolContent;
@@ -18,10 +19,12 @@ export default function HalamanBerita({ content, lang }: BeritaProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <Berita items={content.berita} lang={lang} />
-        <EditSectionOverlay section="berita" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="relative">
+          <Berita items={content.berita} lang={lang} />
+          <EditSectionOverlay section="berita" />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

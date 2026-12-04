@@ -102,6 +102,7 @@ export interface PPDBConfig {
   persyaratan: string[];
   alur: { step: number; title: string; desc: string }[];
   countdownDate: string; // ISO string or date string e.g. "2026-07-31T23:59:59"
+  registrationLink?: string;
 }
 
 export interface FAQItem {

@@ -23,29 +23,29 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
   });
 
   return (
-    <section id="prestasi" className="py-24 bg-white dark:bg-slate-950 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="prestasi" className="py-14 sm:py-16 lg:py-20 bg-white dark:bg-slate-950 overflow-hidden">
+      <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+          <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Galeri Juara' : 'Hall of Fame'}
           </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl text-brand-navy dark:text-white tracking-tight">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[2.125rem] text-brand-navy dark:text-white tracking-tight leading-tight">
             {lang === 'id' ? 'Prestasi' : 'Achievements'}
           </h2>
           <div className="h-1 w-20 bg-brand-orange mx-auto rounded-full" />
         </div>
 
         {/* Filters and Search Bar Row */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-12 bg-slate-50 dark:bg-slate-900 rounded-3xl p-4 border border-slate-100 dark:border-slate-800/80">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 bg-slate-50 dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800/80">
           {/* Category Tabs */}
-          <div className="flex items-center space-x-1.5 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+          <div className="flex items-center space-x-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
             {(['Semua', 'Siswa', 'Guru', 'Sekolah'] as const).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-2xl transition-all duration-300 whitespace-nowrap cursor-pointer ${
+                className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-300 whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
                     ? 'bg-brand-orange text-white shadow-md shadow-brand-orange/25'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -57,36 +57,36 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
           </div>
 
           {/* Search box */}
-          <div className="relative w-full max-w-xs flex-shrink-0">
+          <div className="relative w-full md:max-w-xs flex-shrink-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === 'id' ? 'Cari prestasi...' : 'Search achievements...'}
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-2xl bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-orange"
+              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-orange"
             />
           </div>
         </div>
 
         {/* Achievements Grid */}
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
                 onClick={() => setLightboxItem(item)}
-                className="group relative bg-white/40 dark:bg-slate-900 border border-white/60 dark:border-white/10 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
+                className="group relative bg-white/70 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
               >
                 {/* Photo portion */}
-                <div className="relative w-full sm:w-1/2 aspect-video sm:aspect-square md:aspect-auto overflow-hidden">
+                <div className="relative w-full sm:w-5/12 aspect-[16/10] sm:aspect-auto sm:min-h-[240px] overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                   {/* Category Pill Tag */}
-                  <span className={`absolute top-4 left-4 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md text-white ${
+                  <span className={`absolute top-3.5 left-3.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md text-white ${
                     item.category === 'Siswa' ? 'bg-brand-primary' : item.category === 'Guru' ? 'bg-emerald-500' : 'bg-brand-orange'
                   }`}>
                     {item.category}
@@ -94,28 +94,28 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
                 </div>
 
                 {/* Info portion */}
-                <div className="p-6 sm:p-8 sm:w-1/2 flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-1.5 text-xs text-slate-400 dark:text-slate-500">
-                      <Calendar className="h-3.5 w-3.5" />
+                <div className="p-5 sm:p-6 sm:w-7/12 flex flex-col justify-between space-y-3 min-w-0">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      <Calendar className="h-3.5 w-3.5 shrink-0" />
                       <span>{item.date}</span>
                     </div>
 
-                    <h3 className="font-display font-bold text-base text-brand-navy dark:text-white leading-snug group-hover:text-brand-orange transition-colors">
+                    <h3 className="font-display font-bold text-base sm:text-[17px] text-brand-navy dark:text-white leading-snug group-hover:text-brand-orange transition-colors">
                       {item.title}
                     </h3>
 
-                    <div className="inline-flex items-center space-x-1 text-xs font-bold text-brand-orange bg-brand-orange/10 px-2.5 py-1 rounded-md">
-                      <Trophy className="h-3.5 w-3.5 mr-1" />
-                      <span>{item.achievement}</span>
+                    <div className="inline-flex items-start sm:items-center space-x-1.5 text-xs font-bold text-brand-orange bg-brand-orange/10 px-2.5 py-1 rounded-md max-w-full">
+                      <Trophy className="h-3.5 w-3.5 shrink-0 mt-0.5 sm:mt-0" />
+                      <span className="break-words leading-snug">{item.achievement}</span>
                     </div>
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-light line-clamp-3 leading-relaxed">
+                    <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 font-normal line-clamp-3 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center space-x-1 text-xs font-bold text-slate-400 group-hover:text-brand-orange transition-all uppercase tracking-wider">
+                  <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-500 group-hover:text-brand-orange transition-all uppercase tracking-wider pt-2">
                     <ZoomIn className="h-4 w-4" />
                     <span>{lang === 'id' ? 'Perbesar Info' : 'Zoom Details'}</span>
                   </div>
@@ -146,11 +146,11 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
 
             <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Image Col */}
-              <div className="md:col-span-6 relative aspect-video md:aspect-auto md:min-h-[400px]">
+              <div className="md:col-span-6 relative bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-3 sm:p-4">
                 <img
                   src={lightboxItem.image}
                   alt={lightboxItem.title}
-                  className="w-full h-full object-cover"
+                  className="max-h-[45vh] md:max-h-[75vh] w-full object-contain rounded-xl"
                 />
                 <span className={`absolute top-4 left-4 text-xs font-extrabold uppercase tracking-widest px-3 py-1 text-white rounded-md ${
                   lightboxItem.category === 'Siswa' ? 'bg-brand-primary' : lightboxItem.category === 'Guru' ? 'bg-emerald-500' : 'bg-brand-orange'
@@ -160,9 +160,9 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
               </div>
 
               {/* Data Content Col */}
-              <div className="md:col-span-6 p-6 sm:p-8 space-y-4 flex flex-col justify-center">
-                <div className="flex items-center space-x-2 text-xs text-slate-400">
-                  <Calendar className="h-4 w-4" />
+              <div className="md:col-span-6 p-5 sm:p-8 space-y-4 flex flex-col justify-center min-w-0">
+                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <Calendar className="h-4 w-4 shrink-0" />
                   <span>{lightboxItem.date}</span>
                 </div>
 
@@ -170,14 +170,14 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
                   {lightboxItem.title}
                 </h3>
 
-                <div className="inline-flex items-center space-x-1.5 text-sm font-bold text-brand-orange bg-brand-orange/10 px-3 py-1.5 rounded-lg w-max">
-                  <Trophy className="h-4.5 w-4.5 mr-1" />
-                  <span>{lightboxItem.achievement}</span>
+                <div className="inline-flex items-start space-x-1.5 text-sm font-bold text-brand-orange bg-brand-orange/10 px-3 py-1.5 rounded-lg w-fit max-w-full">
+                  <Trophy className="h-4.5 w-4.5 shrink-0 mt-0.5" />
+                  <span className="break-words leading-snug">{lightboxItem.achievement}</span>
                 </div>
 
                 <div className="space-y-1.5">
                   <h4 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Deskripsi Prestasi:</h4>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-light leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
                     {lightboxItem.description}
                   </p>
                 </div>

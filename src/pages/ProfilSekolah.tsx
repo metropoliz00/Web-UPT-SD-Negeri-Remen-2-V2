@@ -6,6 +6,7 @@ import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
 import DocumentTable from '../components/DocumentTable';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface ProfilProps {
   content: SchoolContent;
@@ -45,25 +46,26 @@ export default function ProfilSekolah({ content, lang }: ProfilProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <Profile 
-          headmasterName={content.headmasterName}
-          headmasterTitle={content.headmasterTitle}
-          headmasterSpeech={content.headmasterSpeech}
-          headmasterPhoto={content.headmasterPhoto}
-          timeline={content.historyTimeline}
-          lang={lang}
-          visi={content.visi}
-          misi={content.misi}
-          tujuan={content.tujuan}
-        />
-        <EditSectionOverlay section="profil" />
-      </div>
-      <VirtualTour lang={lang} />
-      
-      <div className="px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto pb-16">
-        <DocumentTable dokumen={content.dokumen} title={lang === 'id' ? 'Dokumen Profil Sekolah' : 'School Profile Documents'} />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="space-y-6">
+          <div className="relative">
+            <Profile 
+              headmasterName={content.headmasterName}
+              headmasterTitle={content.headmasterTitle}
+              headmasterSpeech={content.headmasterSpeech}
+              headmasterPhoto={content.headmasterPhoto}
+              timeline={content.historyTimeline}
+              lang={lang}
+              visi={content.visi}
+              misi={content.misi}
+              tujuan={content.tujuan}
+            />
+            <EditSectionOverlay section="profil" />
+          </div>
+          <VirtualTour lang={lang} />
+          <DocumentTable dokumen={content.dokumen} title={lang === 'id' ? 'Dokumen Profil Sekolah' : 'School Profile Documents'} />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

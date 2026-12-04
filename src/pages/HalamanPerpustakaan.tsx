@@ -5,6 +5,7 @@ import EditSectionOverlay from '../components/EditSectionOverlay';
 import * as Icons from 'lucide-react';
 import DocumentTable from '../components/DocumentTable';
 import NumberCounter from '../components/NumberCounter';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface PerpustakaanProps {
   content: SchoolContent;
@@ -45,20 +46,21 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
-      className="pt-24 pb-16 min-h-screen bg-slate-50 dark:bg-slate-900"
+      className="pt-20 pb-8 min-h-screen bg-slate-50 dark:bg-slate-900"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <EditSectionOverlay section="perpustakaan" />
+      <PageWithSidebar lang={lang}>
+        <div className="relative">
+          <EditSectionOverlay section="perpustakaan" />
 
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <span className="px-4 py-1.5 bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary rounded-full text-xs font-black uppercase tracking-widest inline-block mb-3">
+        <div className="text-center mb-10 lg:mb-12">
+          <span className="px-4 py-1.5 bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary rounded-full text-xs font-bold uppercase tracking-widest inline-block mb-3">
             {lang === 'id' ? 'Fasilitas Literasi' : 'Literacy Facilities'}
           </span>
-          <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-brand-navy dark:text-white tracking-tight uppercase leading-tight mb-4">
+          <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-brand-navy dark:text-white tracking-tight uppercase leading-tight mb-3">
             {lang === 'id' ? 'Perpustakaan Widya Pustaka' : 'Widya Pustaka Library'}
           </h1>
-          <p className="max-w-2xl mx-auto text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">
+          <p className="max-w-2xl mx-auto text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
             {lang === 'id' 
               ? 'Menumbuhkan budaya membaca dan eksplorasi ilmu pengetahuan tanpa batas melalui ekosistem literasi fisik dan digital.' 
               : 'Fostering a culture of reading and boundless scientific exploration through physical and digital literacy ecosystems.'}
@@ -66,10 +68,10 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden border border-slate-100 dark:border-slate-700/60 mb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-100 dark:border-slate-700/60 mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Image */}
-            <div className="h-64 sm:h-96 lg:h-full min-h-[320px] relative">
+            <div className="lg:col-span-5 aspect-[16/10] sm:aspect-video lg:aspect-auto lg:h-full lg:min-h-[340px] relative">
               <img 
                 src={library.foto} 
                 alt="Perpustakaan" 
@@ -80,24 +82,24 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
             </div>
 
             {/* Right Details */}
-            <div className="p-8 sm:p-10 flex flex-col justify-center space-y-6">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-6">
               <div>
-                <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-950 dark:text-white mb-4">
+                <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-950 dark:text-white mb-3">
                   {lang === 'id' ? 'Tentang Widya Pustaka' : 'About Widya Pustaka'}
                 </h3>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                   {library.deskripsi}
                 </p>
               </div>
 
               {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5 pt-4 border-t border-slate-100 dark:border-slate-700">
                 {library.stats.map((stat, idx) => (
-                  <div key={idx} className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100/60 dark:border-slate-700/40">
-                    <span className="block text-2xl font-black text-brand-primary tracking-tight">
+                  <div key={idx} className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100/60 dark:border-slate-700/40 min-w-0">
+                    <span className="block text-lg sm:text-2xl font-extrabold text-brand-primary tracking-tight tabular-nums break-words">
                       <NumberCounter value={stat.value} />
                     </span>
-                    <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{stat.label}</span>
+                    <span className="block text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-1 break-words">{stat.label}</span>
                   </div>
                 ))}
               </div>
@@ -106,40 +108,40 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
         </div>
 
         {/* Perpustakaan Structure Section */}
-        <div className="mb-16">
+        <div className="mb-14">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-950 dark:text-white uppercase tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
               {lang === 'id' ? 'Struktur Organisasi Perpustakaan' : 'Library Organization Structure'}
             </h2>
-            <div className="h-1.5 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
+            <div className="h-1 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
           </div>
-          <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-lg p-6 border border-slate-100 dark:border-slate-700/60">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-5 sm:p-6 border border-slate-100 dark:border-slate-700/60">
              <img 
               src={content.strukturPerpustakaanImageUrl || 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=1200'}
               alt="Struktur Perpustakaan"
-              className="w-full rounded-2xl object-contain"
+              className="w-full rounded-xl object-contain"
               referrerPolicy="no-referrer"
              />
           </div>
         </div>
 
         {/* Facilities Section */}
-        <div className="mb-16">
+        <div className="mb-14">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-950 dark:text-white uppercase tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
               {lang === 'id' ? 'Fasilitas & Sarana' : 'Facilities & Resources'}
             </h2>
-            <div className="h-1.5 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
+            <div className="h-1 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
             {library.fasilitas.map((f) => (
               <div key={f.id} className="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
                 <div className="p-3 bg-brand-primary/10 dark:bg-brand-primary/20 rounded-xl w-fit mb-4">
                   {getIcon(f.iconName)}
                 </div>
                 <h4 className="text-base font-bold text-slate-950 dark:text-white mb-2">{f.nama}</h4>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{f.deskripsi}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{f.deskripsi}</p>
               </div>
             ))}
           </div>
@@ -148,24 +150,24 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
         {/* Programs / Agenda Section */}
         <div>
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-950 dark:text-white uppercase tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
               {lang === 'id' ? 'Program Kerja & Kegiatan' : 'Work Programs & Activities'}
             </h2>
-            <div className="h-1.5 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
+            <div className="h-1 w-16 bg-brand-primary rounded-full mx-auto mt-3"></div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
             {library.program.map((p, idx) => (
-              <div key={p.id} className="relative p-6 bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+              <div key={p.id} className="relative p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
                 <div>
-                  <span className="absolute top-6 right-6 text-4xl font-black text-brand-primary/10">0{idx + 1}</span>
-                  <span className="px-2.5 py-1 bg-brand-orange/10 text-brand-orange rounded-lg text-[10px] font-black uppercase tracking-wider block w-fit mb-4">
+                  <span className="absolute top-6 right-6 text-4xl font-black text-brand-primary/10 tabular-nums">0{idx + 1}</span>
+                  <span className="px-2.5 py-1 bg-brand-orange/10 text-brand-orange rounded-lg text-[11px] font-bold uppercase tracking-wider block w-fit mb-4">
                     {p.jadwal}
                   </span>
                   <h4 className="text-lg font-bold text-slate-950 dark:text-white mb-2">{p.nama}</h4>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6">{p.deskripsi}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">{p.deskripsi}</p>
                 </div>
-                <div className="border-t border-slate-50 dark:border-slate-700/40 pt-4 flex items-center text-xs font-bold text-brand-primary">
+                <div className="border-t border-slate-100 dark:border-slate-700/40 pt-4 flex items-center text-xs font-bold text-brand-primary">
                   <Icons.Calendar className="h-4 w-4 mr-2" />
                   <span>{lang === 'id' ? 'Terjadwal rutin' : 'Regularly scheduled'}</span>
                 </div>
@@ -175,8 +177,8 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
         </div>
 
         <DocumentTable dokumen={content.perpustakaan?.dokumen} title={lang === 'id' ? 'Dokumen Perpustakaan' : 'Library Documents'} />
-
-      </div>
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

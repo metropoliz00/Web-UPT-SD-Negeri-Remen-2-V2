@@ -282,7 +282,7 @@ export default function Chatbot({ lang }: { lang: 'id' | 'en' }) {
 
 
   return (
-    <div className="fixed bottom-20 xl:bottom-6 left-6 z-50">
+    <div className="fixed bottom-24 xl:bottom-6 left-4 sm:left-6 z-50">
       
       {/* Floating Trigger circular button */}
       {!isOpen && (
@@ -297,7 +297,7 @@ export default function Chatbot({ lang }: { lang: 'id' | 'en' }) {
 
       {/* Expanded Dialog Box */}
       {isOpen && (
-        <div className="w-[90vw] sm:w-[380px] h-[500px] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between overflow-hidden animate-fade-in relative z-50">
+        <div className="w-[calc(100vw-2rem)] sm:w-[380px] h-[min(500px,calc(100vh-8.5rem))] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between overflow-hidden animate-fade-in relative z-50">
           
           {/* Header Panel */}
           <div className="p-4 bg-slate-900 text-white flex items-center justify-between">

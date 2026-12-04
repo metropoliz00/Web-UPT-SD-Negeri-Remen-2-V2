@@ -1,110 +1,477 @@
-import React from 'react';
-import { Mail, Instagram, Facebook, GraduationCap } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Mail,
+  Instagram,
+  Facebook,
+  GraduationCap,
+  ArrowRight,
+  ArrowLeft,
+  X,
+  User,
+} from 'lucide-react';
 import { GuruItem } from '../types';
 
 interface GuruProps {
   items: GuruItem[];
   lang: 'id' | 'en';
+  showHeadmaster?: boolean;
+  headmasterName?: string;
+  headmasterTitle?: string;
+  headmasterSpeech?: string;
+  headmasterPhoto?: string;
+  schoolName?: string;
 }
 
-export default function Guru({ items, lang }: GuruProps) {
+export default function Guru({
+  items,
+  lang,
+  showHeadmaster = false,
+  headmasterName,
+  headmasterTitle,
+  headmasterSpeech,
+  headmasterPhoto,
+  schoolName,
+}: GuruProps) {
+  const [showAll, setShowAll] = useState(false);
+  const [isSpeechExpanded, setIsSpeechExpanded] = useState(false);
+  const [selectedGuru, setSelectedGuru] = useState<GuruItem | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const handleImageError = (id: string) => {
+    setFailedImages((prev) => ({ ...prev, [id]: true }));
+  };
+
+  // Prepare headmaster speech paragraphs
+  const speechParagraphs = (headmasterSpeech || '')
+    .split('\n\n')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const previewParagraphs = speechParagraphs.slice(0, 2);
+  const extraParagraphs = speechParagraphs.slice(2);
+  const hasExtraSpeech = extraParagraphs.length > 0;
+
+  // Build seamless marquee track (duplicate enough times so track width exceeds wide viewports)
+  const repeatCount = items.length > 0 ? Math.max(2, Math.ceil(8 / items.length)) : 0;
+  const halfTrack: GuruItem[] = [];
+  for (let i = 0; i < repeatCount; i++) {
+    halfTrack.push(...items);
+  }
+  const marqueeTrack = [...halfTrack, ...halfTrack];
+  const marqueeDurationSec = Math.max(24, halfTrack.length * 4.2);
+
   return (
-    <section id="guru" className="py-24 bg-brand-bg/50 dark:bg-slate-950/20 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
-            {lang === 'id' ? 'Guru dan Tenaga Kependidikan' : 'Our Educators'}
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl text-brand-navy dark:text-white tracking-tight">
-            {lang === 'id' ? 'Dewan Guru & Tenaga Kependidikan Profesional' : 'Our Highly Certified & Caring Educators'}
-          </h2>
-          <div className="h-1 w-20 bg-brand-primary mx-auto rounded-full" />
-          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium max-w-xl mx-auto">
-            {lang === 'id'
-              ? 'Dipimpin oleh figur berdedikasi tinggi serta guru wali kelas bersertifikasi kompetensi unggul.'
-              : 'Led by dedicated administrators and teachers with specialized credentials.'
-            }
-          </p>
-        </div>
-
-        {/* Teachers Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-          {items.map((guru) => (
-            <div
-              key={guru.id}
-              className="group relative bg-white/40 dark:bg-slate-900 border border-white/60 dark:border-white/10 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 transition-all duration-500 cursor-pointer flex flex-col justify-between"
-            >
-              {/* Photo Area */}
-              <div className="relative aspect-[3/4] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                <img
-                  src={guru.photo}
-                  alt={guru.name}
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-                />
-                {/* Visual shade overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-60 group-hover:opacity-85 transition-opacity" />
-
-                {/* Hovering social tray overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 bg-slate-900/90 backdrop-blur-sm flex justify-center space-x-3.5 z-10">
-                  {guru.socials?.instagram && (
-                    <a
-                      href={`https://instagram.com/${guru.socials.instagram}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 text-white hover:text-brand-primary transition-colors"
-                      title="Instagram"
-                    >
-                      <Instagram className="h-4.5 w-4.5" />
-                    </a>
-                  )}
-                  {guru.socials?.facebook && (
-                    <a
-                      href={`https://facebook.com`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 text-white hover:text-brand-primary transition-colors"
-                      title="Facebook"
-                    >
-                      <Facebook className="h-4.5 w-4.5" />
-                    </a>
-                  )}
-                  {guru.socials?.email && (
-                    <a
-                      href={`mailto:${guru.socials.email}`}
-                      className="p-1.5 text-white hover:text-brand-primary transition-colors"
-                      title="Kirim Email"
-                    >
-                      <Mail className="h-4.5 w-4.5" />
-                    </a>
+    <section
+      id="guru"
+      className="py-10 sm:py-14 lg:py-16 bg-brand-bg/40 dark:bg-slate-950/20 overflow-hidden"
+    >
+      <div className="site-container space-y-10 sm:space-y-12">
+        {/* Optional Top Card: Sambutan Kepala Sekolah (Dashboard GTK style) */}
+        {showHeadmaster && headmasterName && (
+          <div className="bg-white dark:bg-slate-900 border border-brand-primary/25 dark:border-slate-800 rounded-2xl p-5 sm:p-7 lg:p-8 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+              {/* Headmaster Portrait */}
+              <div className="md:col-span-4 lg:col-span-3 flex justify-center md:justify-start">
+                <div className="w-full max-w-[260px] md:max-w-none aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60">
+                  {headmasterPhoto && !failedImages['headmaster'] ? (
+                    <img
+                      src={headmasterPhoto}
+                      alt={headmasterName}
+                      referrerPolicy="no-referrer"
+                      onError={() => handleImageError('headmaster')}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                      <User className="h-12 w-12 mb-2" />
+                      <span className="text-xs font-medium">{headmasterName}</span>
+                    </div>
                   )}
                 </div>
               </div>
 
-              {/* Text Card details */}
-              <div className="p-5 flex-grow flex flex-col justify-between space-y-2">
+              {/* Speech Content */}
+              <div className="md:col-span-8 lg:col-span-9 flex flex-col justify-between space-y-4 min-w-0">
                 <div className="space-y-1">
-                  <h3 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-tight group-hover:text-brand-primary transition-colors">
-                    {guru.name}
-                  </h3>
-                  <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/40 px-1.5 py-0.5 rounded inline-block">
-                    NIP. {guru.nip || '-'}
-                  </p>
-                  <p className="text-[11px] font-bold text-brand-orange uppercase tracking-widest leading-none pt-0.5">
-                    {guru.role}
-                  </p>
+                  <span className="block text-xs sm:text-sm font-semibold text-brand-primary">
+                    {lang === 'id' ? 'Sambutan' : 'Welcome Remarks'}
+                  </span>
+                  <h2 className="font-display font-extrabold text-xl sm:text-2xl text-brand-navy dark:text-white tracking-tight leading-snug">
+                    {lang === 'id' ? 'Kepala Sekolah' : 'Principal'}
+                  </h2>
                 </div>
 
-                <div className="flex items-center space-x-1.5 pt-2 border-t border-slate-50 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500">
-                  <GraduationCap className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="truncate font-light italic">{guru.subject}</span>
+                {speechParagraphs.length > 0 && (
+                  <div className="space-y-3 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal max-w-3xl">
+                    {previewParagraphs.map((para, idx) => {
+                      const isLastPreview = idx === previewParagraphs.length - 1;
+                      return (
+                        <p key={idx} className="whitespace-pre-line">
+                          {isLastPreview && !isSpeechExpanded && hasExtraSpeech
+                            ? `${para}...`
+                            : para}
+                        </p>
+                      );
+                    })}
+
+                    {hasExtraSpeech && (
+                      <>
+                        <div
+                          className={`grid transition-all duration-300 ease-out ${
+                            isSpeechExpanded
+                              ? 'grid-rows-[1fr] opacity-100'
+                              : 'grid-rows-[0fr] opacity-0'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="space-y-3 pt-1">
+                              {extraParagraphs.map((para, idx) => (
+                                <p key={idx} className="whitespace-pre-line">
+                                  {para}
+                                </p>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setIsSpeechExpanded((prev) => !prev)}
+                          className="inline-block text-sm font-bold text-brand-primary hover:text-brand-orange underline underline-offset-4 transition-colors cursor-pointer pt-1"
+                        >
+                          {isSpeechExpanded
+                            ? lang === 'id'
+                              ? 'Tutup'
+                              : 'Show less'
+                            : lang === 'id'
+                              ? 'Selengkapnya'
+                              : 'Read more'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                <div className="pt-2 space-y-0.5">
+                  <p className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white">
+                    {headmasterName}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    {headmasterTitle || (schoolName ? `Kepala ${schoolName}` : '')}
+                  </p>
                 </div>
               </div>
             </div>
-          ))}
+          </div>
+        )}
+
+        {/* Bottom Section: Pendidik dan Tenaga Kependidikan */}
+        <div className="space-y-5 sm:space-y-6">
+          {/* Header Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <h2 className="font-display font-extrabold text-xl sm:text-2xl lg:text-[1.75rem] text-brand-navy dark:text-white tracking-tight leading-tight text-balance">
+                {lang === 'id'
+                  ? 'Pendidik dan Tenaga Kependidikan'
+                  : 'Educators and Educational Staff'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+                {lang === 'id'
+                  ? `${items.length} Guru & Tenaga Kependidikan Profesional`
+                  : `${items.length} Professional Teachers & Staff`}
+              </p>
+            </div>
+
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy dark:text-brand-primary hover:text-brand-orange underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap py-2 px-1"
+              >
+                {showAll ? (
+                  <>
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
+                    <span>{lang === 'id' ? 'Kembali' : 'Back'}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{lang === 'id' ? 'Selengkapnya' : 'View All'}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Empty State */}
+          {items.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+              {lang === 'id'
+                ? 'Data pendidik dan tenaga kependidikan belum tersedia.'
+                : 'No educator data available yet.'}
+            </div>
+          ) : !showAll ? (
+            /* Running Carousel Mode */
+            <div className="space-y-5">
+              <div className="gtk-carousel-wrapper relative overflow-hidden py-1">
+                {/* Subtle edge fade masks */}
+                <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-brand-bg/90 dark:from-slate-950/90 to-transparent z-10" />
+                <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-brand-bg/90 dark:from-slate-950/90 to-transparent z-10" />
+
+                <div
+                  className="animate-gtk-marquee"
+                  style={{
+                    animationDuration: `${marqueeDurationSec}s`,
+                  }}
+                >
+                  {marqueeTrack.map((guru, index) => {
+                    const imgKey = `carousel-${guru.id}-${index}`;
+                    return (
+                      <article
+                        key={imgKey}
+                        onClick={() => setSelectedGuru(guru)}
+                        className="group mr-4 sm:mr-5 w-[185px] sm:w-[215px] md:w-[235px] shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col"
+                      >
+                        <div className="aspect-[3/4] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                          {guru.photo && !failedImages[guru.id] ? (
+                            <img
+                              src={guru.photo}
+                              alt={guru.name}
+                              referrerPolicy="no-referrer"
+                              onError={() => handleImageError(guru.id)}
+                              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                              <User className="h-10 w-10 mb-2" />
+                              <span className="text-xs font-medium">{guru.name}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-3.5 sm:p-4 text-center flex-1 flex flex-col justify-center space-y-1">
+                          <h3 className="font-display font-bold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-snug group-hover:text-brand-primary transition-colors break-words">
+                            {guru.name}
+                          </h3>
+                          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug break-words">
+                            {guru.role}
+                          </p>
+                          {guru.subject && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug break-words">
+                              {guru.subject}
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAll(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-brand-primary/40 dark:border-slate-700 hover:bg-brand-primary hover:text-white hover:border-brand-primary text-brand-navy dark:text-white text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 cursor-pointer"
+                >
+                  <span>
+                    {lang === 'id'
+                      ? `Selengkapnya · Tampilkan Semua (${items.length})`
+                      : `View All Educators (${items.length})`}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Expanded Grid Mode: Show All Teachers & Staff */
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {items.map((guru) => (
+                <article
+                  key={guru.id}
+                  onClick={() => setSelectedGuru(guru)}
+                  className="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                >
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    {guru.photo && !failedImages[guru.id] ? (
+                      <img
+                        src={guru.photo}
+                        alt={guru.name}
+                        referrerPolicy="no-referrer"
+                        onError={() => handleImageError(guru.id)}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                        <User className="h-10 w-10 mb-2" />
+                        <span className="text-xs font-medium">{guru.name}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-2.5">
+                    <div className="text-center space-y-1">
+                      <h3 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-snug group-hover:text-brand-primary transition-colors break-words">
+                        {guru.name}
+                      </h3>
+                      <p className="text-xs font-semibold text-brand-orange leading-snug break-words">
+                        {guru.role}
+                      </p>
+                      {guru.subject && (
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug break-words">
+                          {guru.subject}
+                        </p>
+                      )}
+                      {guru.nip && (
+                        <p className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis pt-0.5">
+                          NIP. {guru.nip}
+                        </p>
+                      )}
+                    </div>
+
+                    {(guru.socials?.instagram ||
+                      guru.socials?.facebook ||
+                      guru.socials?.email) && (
+                      <div
+                        className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {guru.socials?.instagram && (
+                          <a
+                            href={`https://instagram.com/${guru.socials.instagram}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-primary transition-colors"
+                            title="Instagram"
+                          >
+                            <Instagram className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {guru.socials?.facebook && (
+                          <a
+                            href="https://facebook.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-primary transition-colors"
+                            title="Facebook"
+                          >
+                            <Facebook className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {guru.socials?.email && (
+                          <a
+                            href={`mailto:${guru.socials.email}`}
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-primary transition-colors"
+                            title="Email"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Detail Modal when clicking any GTK card */}
+      {selectedGuru && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedGuru(null)}
+        >
+          <div
+            className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedGuru(null)}
+              className="absolute top-3 right-3 z-10 p-2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white transition-colors cursor-pointer"
+              aria-label="Tutup profil"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="bg-slate-950 flex items-center justify-center p-3 sm:p-4 max-h-[50vh]">
+              {selectedGuru.photo && !failedImages[selectedGuru.id] ? (
+                <img
+                  src={selectedGuru.photo}
+                  alt={selectedGuru.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => handleImageError(selectedGuru.id)}
+                  className="max-h-[44vh] w-full object-contain rounded-xl"
+                />
+              ) : (
+                <div className="py-12 flex flex-col items-center justify-center text-slate-400">
+                  <User className="h-14 w-14 mb-2" />
+                  <span className="text-xs">{selectedGuru.name}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-3 text-center">
+              <h3 className="font-display font-bold text-lg sm:text-xl text-brand-navy dark:text-white leading-snug">
+                {selectedGuru.name}
+              </h3>
+              <p className="text-xs sm:text-sm font-bold text-brand-orange uppercase tracking-wide">
+                {selectedGuru.role}
+              </p>
+
+              {selectedGuru.subject && (
+                <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  <GraduationCap className="h-4 w-4 text-brand-primary shrink-0" />
+                  <span>{selectedGuru.subject}</span>
+                </div>
+              )}
+
+              <p className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums break-all">
+                NIP. {selectedGuru.nip || '-'}
+              </p>
+
+              {(selectedGuru.socials?.instagram ||
+                selectedGuru.socials?.facebook ||
+                selectedGuru.socials?.email) && (
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-3">
+                  {selectedGuru.socials?.instagram && (
+                    <a
+                      href={`https://instagram.com/${selectedGuru.socials.instagram}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-primary transition-colors"
+                      title="Instagram"
+                    >
+                      <Instagram className="h-4 w-4" />
+                    </a>
+                  )}
+                  {selectedGuru.socials?.facebook && (
+                    <a
+                      href="https://facebook.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-primary transition-colors"
+                      title="Facebook"
+                    >
+                      <Facebook className="h-4 w-4" />
+                    </a>
+                  )}
+                  {selectedGuru.socials?.email && (
+                    <a
+                      href={`mailto:${selectedGuru.socials.email}`}
+                      className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-primary transition-colors"
+                      title="Email"
+                    >
+                      <Mail className="h-4 w-4" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

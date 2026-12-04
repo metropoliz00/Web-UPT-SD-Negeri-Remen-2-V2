@@ -385,7 +385,8 @@ export const defaultSchoolContent: SchoolContent = {
       { step: 3, title: "Pemetaan Minat Bakat", desc: "Observasi ramah anak untuk memetakan kesiapan belajar, gaya serap, serta kesehatan dasar siswa." },
       { step: 4, title: "Pengumuman & Daftar Ulang", desc: "Siswa yang lolos seleksi melengkapi berkas fisik langsung di sekolah serta mengambil seragam sekolah." }
     ],
-    countdownDate: "2026-07-20T23:59:59"
+    countdownDate: "2026-07-20T23:59:59",
+    registrationLink: ""
   },
   faq: [
     { id: "faq_1", question: "Apakah UPT SD Negeri Remen 2 memungut biaya bulanan (SPP)?", answer: "Tidak. Sebagai Sekolah Negeri di bawah naungan Kemendikbudristek, SD Negeri Remen 2 dibebaskan dari biaya bulanan/SPP (Gratis) berkat tunjangan dana BOS (Bantuan Operasional Sekolah)." },

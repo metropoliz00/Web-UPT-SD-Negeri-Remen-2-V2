@@ -4,6 +4,7 @@ import { PPDBConfig } from '../types';
 import Toast, { ToastType } from './Toast';
 import { useCMS } from '../context/CMSContext';
 import { getRegistrants, addRegistrant, updateRegistrant, deleteRegistrant } from '../supabase';
+import { getValidRegistrationLink } from '../utils/spmbLink';
 
 interface SPMBProps {
   config: PPDBConfig;
@@ -26,6 +27,7 @@ interface Registrant {
 }
 
 export default function SPMBOnline({ config, lang }: SPMBProps) {
+  const spmbRegistrationLink = getValidRegistrationLink(config.registrationLink);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [showRegForm, setShowRegForm] = useState(false);
   const [regSuccess, setRegSuccess] = useState(false);
@@ -245,15 +247,15 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
   };
 
   return (
-    <section id="spmb" className="py-24 bg-brand-bg/50 dark:bg-slate-950/20 overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="spmb" className="py-14 sm:py-16 lg:py-20 bg-brand-bg/50 dark:bg-slate-950/20 overflow-hidden">
+      <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+          <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Penerimaan Siswa Baru' : 'Admissions Portal'}
           </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl text-brand-navy dark:text-white tracking-tight">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-[2.125rem] text-brand-navy dark:text-white tracking-tight leading-tight text-balance">
             {lang === 'id' ? (
               <>
                 SPMB Online<br />
@@ -265,10 +267,10 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
         </div>
 
         {/* Highlight row: Live Counter and Countdown */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10 items-stretch">
           
           {/* Quota Counter Card */}
-          <div className="lg:col-span-6 bg-white dark:bg-slate-900 shadow-xl border border-slate-100 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-6 bg-white dark:bg-slate-900 shadow-xl border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{lang === 'id' ? 'Status Penerimaan' : 'Quota Intake Status'}</span>
@@ -306,15 +308,26 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             </div>
 
             {config.status?.toLowerCase() === 'open' ? (
-              <button
-                onClick={() => {
-                  setRegSuccess(false);
-                  setShowRegForm(true);
-                }}
-                className="mt-8 w-full text-center py-4 bg-brand-primary hover:bg-brand-primary/95 text-white font-bold rounded-2xl shadow-lg hover:shadow-brand-primary/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
-              >
-                {lang === 'id' ? 'Daftar Online Sekarang' : 'Enroll Online Now'}
-              </button>
+              spmbRegistrationLink && !spmbRegistrationLink.startsWith('/') ? (
+                <a
+                  href={spmbRegistrationLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 block w-full text-center py-4 bg-brand-primary hover:bg-brand-primary/95 text-white font-bold rounded-2xl shadow-lg hover:shadow-brand-primary/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  {lang === 'id' ? 'Daftar Online Sekarang' : 'Enroll Online Now'}
+                </a>
+              ) : (
+                <button
+                  onClick={() => {
+                    setRegSuccess(false);
+                    setShowRegForm(true);
+                  }}
+                  className="mt-8 w-full text-center py-4 bg-brand-primary hover:bg-brand-primary/95 text-white font-bold rounded-2xl shadow-lg hover:shadow-brand-primary/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  {lang === 'id' ? 'Daftar Online Sekarang' : 'Enroll Online Now'}
+                </button>
+              )
             ) : (
               <button
                 disabled
@@ -326,7 +339,7 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
           </div>
 
           {/* SPMB Closure Countdown Clock */}
-          <div className="lg:col-span-6 bg-brand-navy text-white shadow-xl rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-white/5 relative overflow-hidden">
+          <div className="lg:col-span-6 bg-brand-navy text-white shadow-xl rounded-2xl p-5 sm:p-7 flex flex-col justify-between border border-white/5 relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,#FF914910,transparent_50%)] pointer-events-none" />
             
             <div className="space-y-2">
@@ -340,45 +353,45 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             </div>
 
             {/* Countdown Grid boxes */}
-            <div className="grid grid-cols-4 gap-4 py-6">
+            <div className="grid grid-cols-4 gap-2 sm:gap-4 py-5 sm:py-6">
               {[
                 { label: lang === 'id' ? 'Hari' : 'Days', val: timeLeft.days },
                 { label: lang === 'id' ? 'Jam' : 'Hours', val: timeLeft.hours },
                 { label: lang === 'id' ? 'Menit' : 'Mins', val: timeLeft.minutes },
                 { label: lang === 'id' ? 'Detik' : 'Secs', val: timeLeft.seconds }
               ].map((time, idx) => (
-                <div key={idx} className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
-                  <div className="font-display font-extrabold text-xl sm:text-3xl text-brand-orange">
+                <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-2 sm:p-4 text-center min-w-0">
+                  <div className="font-display font-extrabold text-lg sm:text-3xl text-brand-orange tabular-nums">
                     {String(time.val).padStart(2, '0')}
                   </div>
-                  <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mt-1">
+                  <div className="text-[10px] sm:text-[11px] text-slate-300 uppercase font-bold tracking-wider mt-1 truncate">
                     {time.label}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="text-xs text-slate-300 font-light border-t border-white/10 pt-4 flex justify-between items-center">
+            <div className="text-xs sm:text-[13px] text-slate-300 font-normal border-t border-white/10 pt-4 flex flex-wrap justify-between items-center gap-1.5">
               <span>{lang === 'id' ? 'Tanggal Batas Akhir:' : 'Admission End Date:'}</span>
-              <span className="font-semibold text-brand-orange">20 Juli 2026, 23:59 WIB</span>
+              <span className="font-semibold text-brand-orange tabular-nums">20 Juli 2026, 23:59 WIB</span>
             </div>
           </div>
         </div>
 
         {/* Requirements and Process Tree layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mt-6">
           
           {/* Left Column: Requirements & Deadlines Table */}
-          <div className="lg:col-span-7 space-y-8">
-            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-sm">
-              <h3 className="font-display font-bold text-lg sm:text-xl mb-6 text-slate-800 dark:text-white flex items-center space-x-2">
-                <FileText className="h-5.5 w-5.5 text-brand-primary" />
+          <div className="lg:col-span-7 space-y-6">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
+              <h3 className="font-display font-bold text-lg sm:text-xl mb-5 text-slate-800 dark:text-white flex items-center space-x-2">
+                <FileText className="h-5 w-5 text-brand-primary" />
                 <span>{lang === 'id' ? 'Dokumen & Syarat Pendaftaran' : 'Admissions Requirements'}</span>
               </h3>
               
-              <ul className="space-y-3.5">
+              <ul className="space-y-3">
                 {config.persyaratan.map((req, idx) => (
-                  <li key={idx} className="flex items-start space-x-3 text-slate-600 dark:text-slate-300 text-sm font-light">
+                  <li key={idx} className="flex items-start space-x-3 text-slate-600 dark:text-slate-300 text-sm font-normal leading-relaxed">
                     <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
                     <span>{req}</span>
                   </li>
@@ -387,25 +400,25 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             </div>
 
             {/* Waves Calendar table */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-sm">
-              <h3 className="font-display font-bold text-lg sm:text-xl mb-6 text-slate-800 dark:text-white flex items-center space-x-2">
-                <Calendar className="h-5.5 w-5.5 text-brand-primary" />
+            <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
+              <h3 className="font-display font-bold text-lg sm:text-xl mb-5 text-slate-800 dark:text-white flex items-center space-x-2">
+                <Calendar className="h-5 w-5 text-brand-primary" />
                 <span>{lang === 'id' ? 'Jadwal Penting SPMB' : 'Admissions Schedule Timeline'}</span>
               </h3>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                   <thead>
-                    <tr className="border-b border-slate-100 dark:border-slate-800 text-xs font-bold text-slate-400 uppercase">
+                    <tr className="border-b border-slate-200/70 dark:border-slate-800 text-xs font-bold text-slate-500 uppercase">
                       <th className="pb-3">{lang === 'id' ? 'Tahapan / Jalur' : 'Phase'}</th>
                       <th className="pb-3 text-right">{lang === 'id' ? 'Waktu Pelaksanaan' : 'Date'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
                     {config.jadwal.map((j, idx) => (
                       <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="py-3 font-semibold text-slate-800 dark:text-slate-200">{j.phase}</td>
-                        <td className="py-3 text-right text-brand-primary font-bold">{j.date}</td>
+                        <td className="py-3 text-right text-brand-primary font-bold tabular-nums">{j.date}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -415,24 +428,24 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
           </div>
 
           {/* Right Column: Dynamic Flow process steps (Alur Pendaftaran) */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 sm:p-8 rounded-3xl shadow-sm space-y-6">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm space-y-5">
             <h3 className="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white flex items-center space-x-2">
-              <Sparkles className="h-5.5 w-5.5 text-brand-primary" />
+              <Sparkles className="h-5 w-5 text-brand-primary" />
               <span>{lang === 'id' ? 'Alur & Prosedur Pendaftaran' : 'Steps to Register'}</span>
             </h3>
 
-            <div className="space-y-6 relative pl-4">
+            <div className="space-y-5 relative pl-4">
               {/* Line */}
-              <div className="absolute left-[29px] top-4 bottom-4 w-px bg-slate-100 dark:bg-slate-800" />
+              <div className="absolute left-[29px] top-4 bottom-4 w-px bg-slate-200 dark:bg-slate-800" />
               
               {config.alur.map((a) => (
                 <div key={a.step} className="flex items-start space-x-4 relative">
-                  <div className="h-8 w-8 rounded-full bg-brand-primary text-slate-950 font-bold text-xs flex items-center justify-center shadow-md border-2 border-white dark:border-slate-900 flex-shrink-0">
+                  <div className="h-8 w-8 rounded-full bg-brand-primary text-slate-950 font-bold text-xs flex items-center justify-center shadow-md border-2 border-white dark:border-slate-900 flex-shrink-0 tabular-nums">
                     {a.step}
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-800 dark:text-white">{a.title}</h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed font-light">{a.desc}</p>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-sm sm:text-[15px] font-bold text-slate-800 dark:text-white break-words">{a.title}</h4>
+                    <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed font-normal break-words">{a.desc}</p>
                   </div>
                 </div>
               ))}
@@ -441,7 +454,7 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
         </div>
 
         {/* Table of Registered and Accepted Students */}
-        <div id="daftar-siswa-diterima" className="mt-16 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div id="daftar-siswa-diterima" className="mt-10 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
             <div>
               <h3 className="font-display font-bold text-xl text-slate-800 dark:text-white flex items-center gap-2">
@@ -665,13 +678,13 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
 
             {/* Registration State Switch */}
             {!regSuccess ? (
-              <form onSubmit={handleFormSubmit} className="p-6 sm:p-8 space-y-5">
-                <div className="space-y-2">
+              <form onSubmit={handleFormSubmit} className="p-5 sm:p-8 space-y-5">
+                <div className="space-y-2 pr-10">
                   <span className="text-xs font-bold text-brand-primary uppercase tracking-widest block">SPMB Online Form</span>
-                  <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-800 dark:text-white">
+                  <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-800 dark:text-white leading-tight">
                     {lang === 'id' ? 'Formulir Siswa Baru' : 'Student Enrollment Form'}
                   </h3>
-                  <p className="text-xs text-slate-400">{lang === 'id' ? 'Lengkapi kolom di bawah untuk memproses verifikasi awal' : 'Fill in the information for early review'}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{lang === 'id' ? 'Lengkapi kolom di bawah untuk memproses verifikasi awal' : 'Fill in the information for early review'}</p>
                 </div>
 
                 <div className="space-y-4">

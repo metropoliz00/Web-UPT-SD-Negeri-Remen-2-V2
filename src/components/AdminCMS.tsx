@@ -1948,6 +1948,20 @@ const RichTextEditor = ({ label, value, onChange, placeholder }: { label: string
                 />
               </div>
 
+              <div className="space-y-1.5">
+                <label className="text-xs text-slate-500 block font-bold">Link Pendaftaran SPMB Online (Opsional)</label>
+                <input
+                  type="url"
+                  value={editedContent.ppdb.registrationLink || ''}
+                  onChange={e => updateNestedField('ppdb', 'registrationLink', e.target.value)}
+                  placeholder="Contoh: https://spmb.tubankab.go.id (kosongkan untuk memakai halaman SPMB Online)"
+                  className="w-full px-4 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 text-slate-900 rounded-xl font-medium"
+                />
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Jika diisi, tombol <b>Daftar SPMB Online</b> akan langsung membuka link pendaftaran tersebut. Jika dikosongkan, tombol akan menuju ke halaman SPMB Online website sekolah.
+                </p>
+              </div>
+
               {/* Requirements array update */}
               <div className="space-y-3">
                 <label className="text-xs text-slate-500 block font-bold">Berkas Persyaratan Administrasi</label>

@@ -3,6 +3,7 @@ import SPMB from '../components/SPMB';
 import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import PageWithSidebar from '../components/PageWithSidebar';
 
 interface SPMBPageProps {
   content: SchoolContent;
@@ -18,10 +19,12 @@ export default function HalamanSPMB({ content, lang }: SPMBPageProps) {
       transition={{ duration: 0.5 }}
       className="pt-20"
     >
-      <div className="relative">
-        <SPMB config={content.ppdb} lang={lang} />
-        <EditSectionOverlay section="ppdb" />
-      </div>
+      <PageWithSidebar lang={lang}>
+        <div className="relative">
+          <SPMB config={content.ppdb} lang={lang} />
+          <EditSectionOverlay section="ppdb" />
+        </div>
+      </PageWithSidebar>
     </motion.div>
   );
 }

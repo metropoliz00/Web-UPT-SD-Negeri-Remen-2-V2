@@ -1741,6 +1741,20 @@ export default function IntegratedCMSModal() {
                 />
               </div>
 
+              <div className="space-y-1.5">
+                <label className="text-xs text-slate-500 block font-bold">Link Pendaftaran SPMB Online (Opsional)</label>
+                <input
+                  type="url"
+                  value={content.ppdb.registrationLink || ''}
+                  onChange={e => updateContentField('ppdb', { ...content.ppdb, registrationLink: e.target.value })}
+                  placeholder="Contoh: https://spmb.tubankab.go.id (kosongkan untuk memakai halaman SPMB Online)"
+                  className="w-full px-4 py-3 text-sm bg-white border border-slate-200 text-slate-900 rounded-xl font-medium"
+                />
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  Jika diisi, tombol <b>Daftar SPMB Online</b> akan langsung membuka link tersebut. Jika dikosongkan, tombol akan menuju ke halaman SPMB Online website sekolah.
+                </p>
+              </div>
+
               {/* Requirements editing */}
               <div className="space-y-3">
                 <label className="text-xs text-slate-500 block font-bold">Persyaratan Berkas</label>

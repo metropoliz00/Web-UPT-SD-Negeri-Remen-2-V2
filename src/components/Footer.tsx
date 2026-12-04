@@ -42,24 +42,35 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
   };
 
   return (
-    <footer className="bg-gradient-to-b from-white via-brand-bg/40 to-brand-bg/80 dark:from-slate-900 dark:via-slate-950/40 dark:to-slate-950 text-slate-600 dark:text-slate-300 pt-16 pb-8 border-t border-brand-light/30 dark:border-white/5 relative z-10">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-gradient-to-b from-white via-brand-bg/40 to-brand-bg/80 dark:from-slate-900 dark:via-slate-950/40 dark:to-slate-950 text-slate-600 dark:text-slate-300 pt-14 pb-24 xl:pb-8 border-t border-brand-light/30 dark:border-white/5 relative z-10">
+      <div className="site-container">
         
         {/* Top footer row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
           
           {/* Col 1: Profil Singkat (4 span) */}
           <div className="lg:col-span-4 space-y-4">
             <Link to="/beranda" className="flex items-center space-x-3 cursor-pointer">
-              <div className="h-14 w-14 bg-white rounded-xl p-2 shadow-sm border border-slate-100 flex items-center justify-center">
+              <div className="h-12 w-12 bg-white rounded-xl p-2 shadow-sm border border-slate-100 flex items-center justify-center shrink-0">
                 <img src={logoUrl} alt="Logo" className="h-full w-full object-contain" />
               </div>
-              <span className="font-display font-extrabold text-lg sm:text-xl text-brand-navy dark:text-white tracking-tight">
-                {schoolName}
-              </span>
+              <div className="min-w-0">
+                <span className="font-display font-extrabold text-base sm:text-lg text-brand-navy dark:text-white tracking-tight uppercase leading-tight block">
+                  {schoolName}
+                </span>
+                <span className="block text-[11px] font-bold text-[#D95D14] dark:text-brand-orange tracking-wider uppercase leading-tight mt-0.5">
+                  Kecamatan Jenu
+                </span>
+                <span
+                  aria-label={`NPSN ${(npsn || '20504759').replace(/\D/g, '').split('').join(', ')}`}
+                  className="block text-[11px] font-bold text-sky-600 dark:text-brand-primary tracking-wider uppercase leading-tight tabular-nums mt-0.5"
+                >
+                  NPSN {npsn || '20504759'}
+                </span>
+              </div>
             </Link>
             
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
+            <p className="text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
               {lang === 'id'
                 ? 'UPT SD Negeri Remen 2 Tuban berkomitmen mengintegrasikan pengajaran karakter dengan sarana prasarana digital demi mencetak generasi emas masa depan.'
                 : 'UPT SD Negeri Remen 2 Tuban is committed to integrating characters with digital platforms to raise outstanding students.'
@@ -67,7 +78,7 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
             </p>
 
             {/* Social media icons */}
-            <div className="flex items-center space-x-3.5 pt-2">
+            <div className="flex items-center space-x-3 pt-1">
               {socials.website && (
                 <a
                   href={socials.website}
@@ -116,16 +127,16 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
           </div>
 
           {/* Col 2: Link Cepat (2 span) */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3.5">
             <h4 className="font-display font-bold text-sm text-brand-navy dark:text-white uppercase tracking-wider border-b border-brand-primary/20 dark:border-white/10 pb-2">
               {lang === 'id' ? 'Tautan Cepat' : 'Quick Navigation'}
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light">
+            <ul className="space-y-2 text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 font-normal">
               {[
                 { path: '/beranda', label: lang === 'id' ? 'Beranda' : 'Home' },
                 { path: '/profil', label: lang === 'id' ? 'Profil Sekolah' : 'School Profile' },
                 { path: '/akademik', label: lang === 'id' ? 'Akademik' : 'Academic' },
-                { path: '/prestasi', label: lang === 'id' ? 'Prestasi' : 'Achievements' },
+                { path: '/prestasi/siswa', label: lang === 'id' ? 'Prestasi' : 'Achievements' },
                 { path: '/spmb', label: lang === 'id' ? 'Pendaftaran' : 'Admissions' }
               ].map((link) => (
                 <li key={link.path}>
@@ -142,25 +153,25 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
           </div>
 
           {/* Col 3: Layanan Digital (3 span) */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="lg:col-span-3 space-y-3.5">
             <h4 className="font-display font-bold text-sm text-brand-navy dark:text-white uppercase tracking-wider border-b border-brand-primary/20 dark:border-white/10 pb-2">
               {lang === 'id' ? 'Layanan Akademik' : 'Digital Services'}
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light">
+            <ul className="space-y-2 text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 font-normal">
               {[
                 { label: 'Smart Classroom Hub', path: '/akademik' },
-                { label: 'E-Learning Portal', path: '#' },
-                { label: 'E-Raport Digital', path: '#' },
-                { label: 'Perpustakaan Digital', path: '/akademik' },
-                { label: 'Absensi Online', path: '#' },
-                { label: 'Download Center', path: '#' }
+                { label: 'E-Learning Portal', path: '/akademik' },
+                { label: 'E-Raport Digital', path: '/akademik' },
+                { label: 'Perpustakaan Digital', path: '/profil/perpustakaan' },
+                { label: 'Unit Kesehatan Sekolah', path: '/profil/uks' },
+                { label: 'Dokumen Publik', path: '/profil/dokumen' }
               ].map((serv, idx) => (
                 <li key={idx}>
                   <Link
                     to={serv.path}
-                    className="hover:text-brand-primary hover:translate-x-1 transition-all flex items-center space-x-1"
+                    className="hover:text-brand-primary hover:translate-x-1 transition-all flex items-center space-x-1.5"
                   >
-                    <span>&rsaquo;</span>
+                    <span className="text-brand-primary font-bold">&rsaquo;</span>
                     <span>{serv.label}</span>
                   </Link>
                 </li>
@@ -169,29 +180,39 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
           </div>
 
           {/* Col 4: Informasi Kontak (3 span) */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="lg:col-span-3 space-y-3.5">
             <h4 className="font-display font-bold text-sm text-brand-navy dark:text-white uppercase tracking-wider border-b border-brand-primary/20 dark:border-white/10 pb-2">
               {lang === 'id' ? 'Lokasi' : 'Contact Info'}
             </h4>
-            <div className="flex flex-col gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-light leading-relaxed">
-              <p className="flex flex-row items-start gap-2">
-                <strong className="flex-none text-brand-navy dark:text-white text-[10px] uppercase font-bold tracking-wider">Alamat:</strong>
-                <span className="flex-1">{alamat}</span>
+            <div className="flex flex-col gap-3 text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
+              <p className="flex flex-row items-start gap-2 min-w-0">
+                <strong className="flex-none text-brand-navy dark:text-white text-[11px] uppercase font-bold tracking-wider pt-0.5">Alamat:</strong>
+                <span className="flex-1 min-w-0 break-words">{alamat}</span>
               </p>
-              <p className="flex flex-row items-start gap-2">
-                <strong className="flex-none text-brand-navy dark:text-white text-[10px] uppercase font-bold tracking-wider">Telepon:</strong>
-                <span className="flex-1">{telepon}</span>
+              <p className="flex flex-row items-start gap-2 min-w-0">
+                <strong className="flex-none text-brand-navy dark:text-white text-[11px] uppercase font-bold tracking-wider pt-0.5">Telepon:</strong>
+                <a
+                  href={`tel:${telepon.replace(/[^\d+]/g, '')}`}
+                  className="flex-1 min-w-0 break-words tabular-nums font-medium text-blue-600 dark:text-sky-400 hover:text-blue-700 dark:hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+                >
+                  {telepon}
+                </a>
               </p>
-              <p className="flex flex-row items-start gap-2">
-                <strong className="flex-none text-brand-navy dark:text-white text-[10px] uppercase font-bold tracking-wider">E-mail:</strong>
-                <span className="flex-1">{email}</span>
+              <p className="flex flex-row items-start gap-2 min-w-0">
+                <strong className="flex-none text-brand-navy dark:text-white text-[11px] uppercase font-bold tracking-wider pt-0.5">E-mail:</strong>
+                <a
+                  href={`mailto:${email.trim()}`}
+                  className="flex-1 min-w-0 break-all font-medium text-blue-600 dark:text-sky-400 hover:text-blue-700 dark:hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+                >
+                  {email}
+                </a>
               </p>
             </div>
           </div>
         </div>
 
         {/* Bottom copyright footer bar */}
-        <div className="pt-8 border-t border-brand-light/40 dark:border-white/5 flex flex-col items-center justify-center text-xs text-slate-400 dark:text-slate-500 font-light gap-4">
+        <div className="pt-6 border-t border-brand-light/40 dark:border-white/5 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 font-normal gap-3">
           <div className="space-y-1 text-center">
             <p>&copy; {new Date().getFullYear()} {schoolName}. All Rights Reserved.</p>
           </div>
@@ -218,7 +239,7 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
       {showScroll && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 h-12 w-12 bg-brand-primary text-slate-950 hover:bg-brand-orange hover:text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:-translate-y-1 cursor-pointer z-40 animate-bounce"
+          className="fixed bottom-24 xl:bottom-6 right-4 sm:right-6 h-12 w-12 bg-brand-primary text-slate-950 hover:bg-brand-orange hover:text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:-translate-y-1 cursor-pointer z-40 animate-bounce"
           title="Back to top"
         >
           <ArrowUp className="h-5 w-5" />

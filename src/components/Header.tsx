@@ -11,7 +11,7 @@ interface HeaderProps {
 }
 
 export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderProps) {
-  const { isLoggedIn } = useCMS();
+  const { isLoggedIn, content } = useCMS();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [expandedMobileMenus, setExpandedMobileMenus] = useState<Set<string>>(new Set());
@@ -95,33 +95,39 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
       id="main-header"
       className={`fixed ${isLoggedIn ? 'top-14' : 'top-0'} left-0 w-full z-50 transition-all duration-500 ${
         isScrolled
-          ? 'bg-white/75 dark:bg-slate-950/75 backdrop-blur-xl shadow-lg border-b border-white/40 dark:border-white/10 py-3'
-          : 'bg-transparent py-5'
+          ? 'bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-lg border-b border-white/40 dark:border-white/10 py-2.5'
+          : 'bg-transparent py-3.5'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
+      <div className="site-container">
+        <div className="flex justify-between items-center gap-3 xl:gap-6">
           {/* Logo / Brand */}
           <Link 
             to="/beranda"
             onClick={() => setIsOpen(false)}
-            className="flex items-center space-x-3 cursor-pointer group"
+            className="flex items-center space-x-2.5 sm:space-x-3 cursor-pointer group min-w-0 shrink xl:shrink-0"
           >
-            <div className="h-12 w-12 bg-white rounded-xl shadow-md p-1.5 flex items-center justify-center group-hover:scale-105 transition-all duration-300 border border-slate-100">
+            <div className="h-10 w-10 sm:h-12 sm:w-12 bg-white rounded-xl shadow-md p-1.5 flex items-center justify-center group-hover:scale-105 transition-all duration-300 border border-slate-100 shrink-0">
               <img src={logoUrl} alt="Logo" className="h-full w-full object-contain" />
             </div>
-            <div>
-              <span className="font-display font-black text-sm sm:text-base text-brand-navy dark:text-white tracking-tight uppercase leading-tight block">
+            <div className="min-w-0">
+              <span className="font-display font-extrabold text-[13px] sm:text-[15px] text-brand-navy dark:text-white tracking-tight uppercase leading-tight block sm:whitespace-nowrap break-words">
                 {schoolName}
               </span>
-              <span className="block text-xs font-bold text-brand-primary tracking-widest uppercase">
-                20504759
+              <span className="block text-[10px] sm:text-[11px] font-bold text-[#D95D14] dark:text-brand-orange tracking-wider uppercase leading-tight mt-0.5">
+                Kecamatan Jenu
+              </span>
+              <span
+                aria-label={`NPSN ${(content?.npsn || '20504759').replace(/\D/g, '').split('').join(', ')}`}
+                className="block text-[10px] sm:text-[10.5px] font-bold text-sky-600 dark:text-brand-primary tracking-wider uppercase leading-tight tabular-nums mt-0.5"
+              >
+                NPSN {content?.npsn || '20504759'}
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center space-x-2">
+          {/* Desktop Navigation - Right Aligned */}
+          <nav className="hidden xl:flex items-center justify-end gap-0.5 2xl:gap-1.5 xl:ml-auto">
             {menuItems.map((item) => {
               const isActive = location.pathname === item.path || (item.children && item.children.some(child => child.path === location.pathname));
               if (item.isExternal) {
@@ -131,7 +137,7 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
                     href={item.path}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:text-brand-primary transition-colors duration-300"
+                    className="relative px-2.5 2xl:px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300 hover:text-brand-primary transition-colors duration-300 whitespace-nowrap shrink-0"
                   >
                     {lang === 'id' ? item.labelId : item.labelEn}
                   </a>
@@ -139,18 +145,18 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
               }
               if (item.children) {
                 return (
-                  <div key={item.path} className="relative group">
+                  <div key={item.path} className="relative group shrink-0">
                     <button
-                      className={`relative px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors duration-300 flex items-center ${
+                      className={`relative px-2.5 2xl:px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors duration-300 flex items-center whitespace-nowrap ${
                         isActive
                           ? 'text-brand-primary border-b-2 border-brand-primary'
                           : 'text-slate-600 dark:text-slate-300 hover:text-brand-primary'
                       }`}
                     >
                       {lang === 'id' ? item.labelId : item.labelEn}
-                      <ChevronDown className="h-3 w-3 ml-1" />
+                      <ChevronDown className="h-3.5 w-3.5 ml-1 shrink-0" />
                     </button>
-                    <div className="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-slate-800 shadow-xl rounded-xl border border-slate-100 dark:border-slate-700 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+                    <div className="absolute top-full right-0 mt-2 w-52 bg-white dark:bg-slate-800 shadow-xl rounded-xl border border-slate-100 dark:border-slate-700 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
                       {item.children.map(child => {
                         if (child.isExternal) {
                           return (
@@ -159,7 +165,7 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
                               href={child.path}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block px-4 py-2 text-xs font-bold uppercase text-slate-600 dark:text-slate-300 hover:text-brand-primary hover:bg-slate-50 dark:hover:bg-slate-700"
+                              className="block px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 hover:text-brand-primary hover:bg-slate-50 dark:hover:bg-slate-700"
                             >
                               {lang === 'id' ? child.labelId : child.labelEn}
                             </a>
@@ -169,7 +175,7 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
                           <Link
                             key={child.path}
                             to={child.path}
-                            className="block px-4 py-2 text-xs font-bold uppercase text-slate-600 dark:text-slate-300 hover:text-brand-primary hover:bg-slate-50 dark:hover:bg-slate-700"
+                            className="block px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 hover:text-brand-primary hover:bg-slate-50 dark:hover:bg-slate-700"
                           >
                             {lang === 'id' ? child.labelId : child.labelEn}
                           </Link>
@@ -183,7 +189,7 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`relative px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors duration-300 ${
+                  className={`relative px-2.5 2xl:px-3 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors duration-300 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-brand-primary border-b-2 border-brand-primary'
                       : 'text-slate-600 dark:text-slate-300 hover:text-brand-primary'
@@ -196,14 +202,14 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
           </nav>
 
           {/* Right Action Widgets */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden xl:flex items-center space-x-2 shrink-0">
             {/* Multi Language */}
             <button
               onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="px-2.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={lang === 'id' ? 'Switch to English' : 'Ubah ke Bahasa Indonesia'}
             >
-              <div className="flex items-center space-x-1 text-xs font-semibold">
+              <div className="flex items-center space-x-1.5 text-xs font-bold">
                 <Globe className="h-4 w-4 text-brand-primary" />
                 <span className="uppercase">{lang}</span>
               </div>
@@ -211,16 +217,18 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
           </div>
 
           {/* Mobile Menu Trigger & Options */}
-          <div className="xl:hidden flex items-center space-x-2">
+          <div className="xl:hidden flex items-center space-x-1 sm:space-x-2 shrink-0">
             <button
               onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300"
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title={lang === 'id' ? 'Switch to English' : 'Ubah ke Bahasa Indonesia'}
             >
               <Globe className="h-5 w-5 text-brand-primary" />
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Toggle Menu"
             >
               {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -230,8 +238,8 @@ export default function Header({ lang, setLang, schoolName, logoUrl }: HeaderPro
 
       {/* Mobile Drawer */}
       <div
-        className={`xl:hidden fixed top-[64px] left-0 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 transition-all duration-300 shadow-xl overflow-hidden ${
-          isOpen ? 'max-h-[500px] py-4 px-6 border-b' : 'max-h-0'
+        className={`xl:hidden absolute top-full left-0 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 transition-all duration-300 shadow-xl ${
+          isOpen ? 'max-h-[calc(100vh-5rem)] py-4 px-5 border-b overflow-y-auto' : 'max-h-0 overflow-hidden'
         }`}
       >
         <div className="flex flex-col space-y-3">
