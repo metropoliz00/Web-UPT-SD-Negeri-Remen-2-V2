@@ -2584,7 +2584,7 @@ const RichTextEditor = ({ label, value, onChange, placeholder }: { label: string
                             value={doc.url}
                             onChange={e => updateListItem<Dokumen>('dokumen', doc.id, 'url', e.target.value)}
                             className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 focus:border-brand-primary outline-none focus:ring-1 focus:ring-brand-primary rounded-xl font-mono text-slate-600"
-                            placeholder="Contoh: https://link-berkas.com/file.pdf"
+                            placeholder="Contoh: https://drive.google.com/file/d/.../view"
                           />
                         </div>
                       </div>
@@ -2724,13 +2724,13 @@ const RichTextEditor = ({ label, value, onChange, placeholder }: { label: string
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">URL Download File</label>
+                        <label className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">URL Download File / Google Drive</label>
                         <input
                           type="text"
                           value={item.url}
                           onChange={e => updateListItem<UnduhanItem>('unduhan', item.id, 'url', e.target.value)}
                           className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-600"
-                          placeholder="https://example.com/file.pdf"
+                          placeholder="Contoh: https://drive.google.com/file/d/.../view"
                         />
                       </div>
                     </div>

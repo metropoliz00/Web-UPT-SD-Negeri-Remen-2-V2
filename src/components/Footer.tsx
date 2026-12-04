@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, Facebook, Instagram, Youtube, HelpCircle, GraduationCap, ArrowRight, ShieldCheck, Globe, Music, ShieldAlert } from 'lucide-react';
 import { isSupabaseConfigured } from '../supabase';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface FooterProps {
   schoolName: string;
@@ -46,7 +48,7 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
       <div className="site-container">
         
         {/* Top footer row */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
+        <Reveal direction="up" distance={18} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
           
           {/* Col 1: Profil Singkat (4 span) */}
           <div className="lg:col-span-4 space-y-4">
@@ -209,7 +211,7 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Bottom copyright footer bar */}
         <div className="pt-6 border-t border-brand-light/40 dark:border-white/5 flex flex-col items-center justify-center text-xs text-slate-500 dark:text-slate-400 font-normal gap-3">
@@ -236,15 +238,21 @@ export default function Footer({ schoolName, npsn, alamat, telepon, email, lang,
       </div>
 
       {/* Back To Top Floating button */}
-      {showScroll && (
-        <button
-          onClick={scrollToTop}
-          className="fixed bottom-24 xl:bottom-6 right-4 sm:right-6 h-12 w-12 bg-brand-primary text-slate-950 hover:bg-brand-orange hover:text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:-translate-y-1 cursor-pointer z-40 animate-bounce"
-          title="Back to top"
-        >
-          <ArrowUp className="h-5 w-5" />
-        </button>
-      )}
+      <AnimatePresence>
+        {showScroll && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.75, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.75, y: 12 }}
+            transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+            onClick={scrollToTop}
+            className="fixed bottom-24 xl:bottom-6 right-4 sm:right-6 h-12 w-12 bg-brand-primary text-slate-950 hover:bg-brand-orange hover:text-white rounded-full shadow-2xl flex items-center justify-center transition-colors duration-300 hover:-translate-y-1 cursor-pointer z-40"
+            title="Back to top"
+          >
+            <ArrowUp className="h-5 w-5" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </footer>
   );
 }

@@ -11,6 +11,7 @@ import {
 import { DigitalBookItem } from '../types';
 import BookCoverArtwork from './BookCoverArtwork';
 import FlipbookReaderModal from './FlipbookReaderModal';
+import { Reveal } from './MotionPrimitives';
 
 interface DigitalBookshelfProps {
   books: DigitalBookItem[];
@@ -54,7 +55,7 @@ export default function DigitalBookshelf({ books, lang }: DigitalBookshelfProps)
   return (
     <div className="mb-14">
       {/* Header */}
-      <div className="text-center mb-8 space-y-2">
+      <Reveal className="text-center mb-8 space-y-2">
         <span className="inline-block px-3.5 py-1 rounded-lg bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary text-xs font-bold uppercase tracking-widest">
           {lang === 'id' ? 'Koleksi Buku Digital Interaktif' : 'Interactive Digital Collection'}
         </span>
@@ -67,10 +68,10 @@ export default function DigitalBookshelf({ books, lang }: DigitalBookshelfProps)
             ? 'Pilih dan klik buku di rak berikut untuk membacanya dalam tampilan buku digital interaktif.'
             : 'Select and click any book on the shelf below to read it in our interactive digital book viewer.'}
         </p>
-      </div>
+      </Reveal>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 mb-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <Reveal delay={0.12} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 p-4 sm:p-5 mb-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat;
@@ -101,7 +102,7 @@ export default function DigitalBookshelf({ books, lang }: DigitalBookshelfProps)
             className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary"
           />
         </div>
-      </div>
+      </Reveal>
 
       {/* Wooden Bookshelf Cabinet Frame */}
       {filteredBooks.length === 0 ? (
@@ -115,11 +116,18 @@ export default function DigitalBookshelf({ books, lang }: DigitalBookshelfProps)
           {shelfRows.map((row, rowIdx) => (
             <div key={rowIdx} className="relative">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 pb-4">
-                {row.map((book) => (
+                {row.map((book, idx) => (
+                  <Reveal
+                    key={`${book.id}-${selectedCategory}`}
+                    direction="up"
+                    distance={18}
+                    delay={Math.min(idx * 0.11, 0.36)}
+                    immediate={searchQuery.length > 0 || selectedCategory !== 'Semua'}
+                    className="flex"
+                  >
                   <article
-                    key={book.id}
                     onClick={() => setActiveBook(book)}
-                    className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-sm hover:shadow-xl hover:border-brand-primary/60 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between"
+                    className="w-full group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-sm hover:shadow-xl hover:border-brand-primary/60 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between"
                   >
                     {/* Physical 3D Book Stand Showcase Area */}
                     <div className="bg-gradient-to-b from-slate-100/80 to-amber-50/50 dark:from-slate-800/70 dark:to-slate-900/60 px-6 pt-6 pb-5 flex items-center justify-center relative border-b border-slate-100 dark:border-slate-800">
@@ -196,6 +204,7 @@ export default function DigitalBookshelf({ books, lang }: DigitalBookshelfProps)
                       </div>
                     </div>
                   </article>
+                  </Reveal>
                 ))}
               </div>
 

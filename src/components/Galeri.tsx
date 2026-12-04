@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { GaleriItem } from '../types';
 import { Search, Image as ImageIcon, Filter, ZoomIn, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface GaleriProps {
   items: GaleriItem[];
@@ -72,7 +74,7 @@ export default function Galeri({ items, lang }: GaleriProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Galeri Foto' : 'Media Gallery'}
           </span>
@@ -86,10 +88,10 @@ export default function Galeri({ items, lang }: GaleriProps) {
               : 'Witnessing day-to-day teaching, student friendship, and modern teaching infrastructures.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+        <Reveal delay={0.12} className="flex flex-wrap items-center justify-center gap-2 mb-8">
           {(['Semua', 'Kegiatan', 'Prestasi', 'Pembelajaran', 'Sarana'] as const).map((cat) => (
             <button
               key={cat}
@@ -103,11 +105,11 @@ export default function Galeri({ items, lang }: GaleriProps) {
               {cat}
             </button>
           ))}
-        </div>
+        </Reveal>
 
         {/* Photo Grid / Carousel depending on count */}
         {filteredPhotos.length > 2 ? (
-          <div className="relative group/carousel">
+          <Reveal direction="up" delay={0.16} className="relative group/carousel">
             {/* Carousel Container */}
             <div
               ref={scrollRef}
@@ -193,10 +195,10 @@ export default function Galeri({ items, lang }: GaleriProps) {
             <div className="text-center mt-3 text-slate-400 dark:text-slate-500 text-xs sm:hidden font-medium animate-pulse">
               {lang === 'id' ? '← Geser untuk melihat foto lain →' : '← Swipe to view more photos →'}
             </div>
-          </div>
+          </Reveal>
         ) : (
           /* Normal grid layout for 2 or fewer photos */
-          <div className="flex flex-wrap justify-center gap-6">
+          <Reveal direction="up" delay={0.14} immediate={selectedCategory !== 'Semua'} className="flex flex-wrap justify-center gap-6">
             {filteredPhotos.map((photo) => (
               <div
                 key={photo.id}
@@ -235,47 +237,63 @@ export default function Galeri({ items, lang }: GaleriProps) {
                 </div>
               </div>
             ))}
-          </div>
+          </Reveal>
         )}
       </div>
 
       {/* Lightbox zoom modal */}
-      {activePhoto && (
-        <div className="fixed inset-0 bg-slate-950/90 flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="relative max-w-4xl w-full bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
-            {/* Close button */}
-            <button
-              onClick={() => setActivePhoto(null)}
-              className="absolute top-4 right-4 bg-slate-950/50 hover:bg-slate-950/85 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-10 transition-colors"
+      <AnimatePresence>
+        {activePhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            onClick={() => setActivePhoto(null)}
+            className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800"
             >
-              ✕
-            </button>
-            <div className="bg-slate-950 flex items-center justify-center p-2 sm:p-4 max-h-[65vh] sm:max-h-[75vh]">
-              <img
-                src={activePhoto.url}
-                alt={activePhoto.title}
-                className="max-h-[60vh] sm:max-h-[70vh] w-full object-contain mx-auto rounded-lg"
-              />
-            </div>
-            
-            {/* Description footer inside modal */}
-            <div className="p-6 bg-slate-950/95 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-2 py-0.5 rounded">
-                  {activePhoto.category}
-                </span>
-                <h4 className="text-white font-display font-bold text-sm sm:text-base">{activePhoto.title}</h4>
-              </div>
+              {/* Close button */}
               <button
                 onClick={() => setActivePhoto(null)}
-                className="px-5 py-2.5 bg-brand-primary text-slate-950 text-xs font-bold rounded-xl tracking-wider uppercase transition-all"
+                className="absolute top-4 right-4 bg-slate-950/50 hover:bg-slate-950/85 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-10 transition-colors cursor-pointer"
               >
-                {lang === 'id' ? 'Selesai' : 'Close'}
+                ✕
               </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="bg-slate-950 flex items-center justify-center p-2 sm:p-4 max-h-[65vh] sm:max-h-[75vh]">
+                <img
+                  src={activePhoto.url}
+                  alt={activePhoto.title}
+                  className="max-h-[60vh] sm:max-h-[70vh] w-full object-contain mx-auto rounded-lg"
+                />
+              </div>
+              
+              {/* Description footer inside modal */}
+              <div className="p-6 bg-slate-950/95 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-2 py-0.5 rounded">
+                    {activePhoto.category}
+                  </span>
+                  <h4 className="text-white font-display font-bold text-sm sm:text-base">{activePhoto.title}</h4>
+                </div>
+                <button
+                  onClick={() => setActivePhoto(null)}
+                  className="px-5 py-2.5 bg-brand-primary text-slate-950 text-xs font-bold rounded-xl tracking-wider uppercase transition-all cursor-pointer"
+                >
+                  {lang === 'id' ? 'Selesai' : 'Close'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

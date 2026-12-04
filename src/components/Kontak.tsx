@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, MessageSquare, Send, CheckCircle, Smartphone, Loader2 } from 'lucide-react';
 import { ContactInfo } from '../types';
 import Toast, { ToastType } from './Toast';
+import { Reveal } from './MotionPrimitives';
 
 interface KontakProps {
   info: ContactInfo;
@@ -79,7 +80,7 @@ export default function Kontak({ info, lang }: KontakProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full">
             {lang === 'id' ? 'Hubungi Kami' : 'Get In Touch'}
           </span>
@@ -87,13 +88,13 @@ export default function Kontak({ info, lang }: KontakProps) {
             {lang === 'id' ? 'Hubungi Sekretariat Administrasi Sekolah' : 'Contact Our Admissions & Admin Office'}
           </h2>
           <div className="h-1 w-20 bg-brand-orange mx-auto rounded-full" />
-        </div>
+        </Reveal>
 
         {/* Top Section: Info & Map */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-8 lg:mb-10">
           
           {/* Left: Contact Info details */}
-          <div className="lg:col-span-5 space-y-5 flex flex-col">
+          <Reveal direction="left" distance={20} className="lg:col-span-5 space-y-5 flex flex-col">
             <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 sm:p-7 rounded-2xl space-y-5 flex-grow">
               <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white mb-1">{lang === 'id' ? 'Informasi Kontak Resmi' : 'Official Office Contact'}</h3>
 
@@ -168,10 +169,10 @@ export default function Kontak({ info, lang }: KontakProps) {
                 </button>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right: Google Map */}
-          <div className="lg:col-span-7 relative rounded-2xl overflow-hidden h-full min-h-[400px] lg:min-h-[440px] shadow-lg border border-slate-100 dark:border-slate-800">
+          <Reveal direction="right" distance={20} delay={0.15} className="lg:col-span-7 relative rounded-2xl overflow-hidden h-full min-h-[400px] lg:min-h-[440px] shadow-lg border border-slate-100 dark:border-slate-800">
             <iframe
               className="absolute inset-0 w-full h-full border-0"
               src={info.mapsEmbedUrl}
@@ -180,11 +181,11 @@ export default function Kontak({ info, lang }: KontakProps) {
               referrerPolicy="no-referrer"
               title="Lokasi Sekolah"
             />
-          </div>
+          </Reveal>
         </div>
 
         {/* Bottom Section: Contact Form */}
-        <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-6 sm:p-8 lg:p-10 rounded-2xl">
+        <Reveal direction="up" delay={0.12} className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-6 sm:p-8 lg:p-10 rounded-2xl">
           {!isSubmitted ? (
             <form onSubmit={handleFormSubmit} className="space-y-6">
               <div className="space-y-1.5 text-center lg:text-left">
@@ -290,7 +291,7 @@ export default function Kontak({ info, lang }: KontakProps) {
               </div>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
 
       <Toast 

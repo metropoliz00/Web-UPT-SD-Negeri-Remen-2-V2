@@ -92,8 +92,14 @@ app.post('/api/contact', (req, res) => {
 });
 
 import { handleChat } from './src/server/api-logic';
+import { handleDownloadProxy } from './src/server/download-logic';
 
 // ... (keep everything until app.post('/api/chat'))
+
+// API: Direct File Download Proxy (Google Drive / Docs)
+app.get('/api/download', async (req, res) => {
+  await handleDownloadProxy(req, res);
+});
 
 // API: Grounded AI Chatbot
 app.post('/api/chat', async (req, res) => {

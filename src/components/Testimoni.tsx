@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { TestimoniItem } from '../types';
 import { Quote, ChevronLeft, ChevronRight, Star, MessageSquare, X, CheckCircle, Smile } from 'lucide-react';
 import { getTestimonials, addTestimonial } from '../supabase';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface TestimoniProps {
   items: TestimoniItem[];
@@ -127,7 +129,7 @@ export default function Testimoni({ items, lang }: TestimoniProps) {
       <div className="site-container relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Section Header & CTA */}
-          <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
+          <Reveal direction="left" distance={24} className="lg:col-span-5 space-y-5 text-center lg:text-left">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block">
               {lang === 'id' ? 'Suara Komunitas' : 'Testimonials'}
             </span>
@@ -153,56 +155,67 @@ export default function Testimoni({ items, lang }: TestimoniProps) {
                 <span>{lang === 'id' ? 'Kirim Suara Komunitas Anda' : 'Submit Your Feedback'}</span>
               </button>
             </div>
-          </div>
+          </Reveal>
 
           {/* Right Column: Active Testimonial Slider */}
-          <div className="lg:col-span-7">
+          <Reveal direction="right" distance={20} delay={0.15} className="lg:col-span-7">
             {totalItems > 0 ? (
               <div className="relative">
                 {/* Quote mark decoration */}
                 <Quote className="absolute -top-7 -left-4 h-16 w-16 text-brand-primary/10 pointer-events-none" />
 
                 {/* Testimonial Active Card wrapper */}
-                <div className="glass-panel bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 p-6 sm:p-8 lg:p-10 rounded-2xl shadow-xl dark:shadow-2xl backdrop-blur-md relative min-h-[260px] flex flex-col justify-between transition-all duration-500">
-                  <div className="space-y-5">
-                    {/* Star rating design */}
-                    <div className="flex items-center space-x-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="h-4.5 w-4.5 fill-yellow-400 text-yellow-400" />
-                      ))}
-                    </div>
+                <div className="glass-panel bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 p-6 sm:p-8 lg:p-10 rounded-2xl shadow-xl dark:shadow-2xl backdrop-blur-md relative min-h-[260px] flex flex-col justify-between transition-all duration-500 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={allItems[safeActiveIndex]?.id || safeActiveIndex}
+                      initial={{ opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -14 }}
+                      transition={{ duration: 0.52, ease: EASE_OUT_EXPO }}
+                      className="flex flex-col justify-between flex-grow"
+                    >
+                      <div className="space-y-5">
+                        {/* Star rating design */}
+                        <div className="flex items-center space-x-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="h-4.5 w-4.5 fill-yellow-400 text-yellow-400" />
+                          ))}
+                        </div>
 
-                    {/* Speech */}
-                    <p className="text-base sm:text-lg font-normal italic leading-relaxed text-slate-700 dark:text-slate-200 break-words">
-                      "{allItems[safeActiveIndex].content}"
-                    </p>
-                  </div>
-
-                  {/* User Profile Info Footer */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-6 pt-5 border-t border-slate-100 dark:border-white/10">
-                    <div className="flex items-center space-x-3.5 min-w-0">
-                      <div className="h-12 w-12 rounded-full overflow-hidden border-2 border-brand-primary shadow-inner bg-slate-100 flex-shrink-0">
-                        <img
-                          src={allItems[safeActiveIndex].avatar}
-                          alt={allItems[safeActiveIndex].name}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
+                        {/* Speech */}
+                        <p className="text-base sm:text-lg font-normal italic leading-relaxed text-slate-700 dark:text-slate-200 break-words">
+                          "{allItems[safeActiveIndex].content}"
+                        </p>
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-tight break-words">
-                          {allItems[safeActiveIndex].name}
-                        </h4>
-                        <span className="text-xs text-brand-primary font-semibold block break-words">
-                          {allItems[safeActiveIndex].relation}
+
+                      {/* User Profile Info Footer */}
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mt-6 pt-5 border-t border-slate-100 dark:border-white/10">
+                        <div className="flex items-center space-x-3.5 min-w-0">
+                          <div className="h-12 w-12 rounded-full overflow-hidden border-2 border-brand-primary shadow-inner bg-slate-100 flex-shrink-0">
+                            <img
+                              src={allItems[safeActiveIndex].avatar}
+                              alt={allItems[safeActiveIndex].name}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-tight break-words">
+                              {allItems[safeActiveIndex].name}
+                            </h4>
+                            <span className="text-xs text-brand-primary font-semibold block break-words">
+                              {allItems[safeActiveIndex].relation}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span className="text-[11px] font-bold uppercase tracking-wider bg-brand-orange text-white px-3 py-1 rounded-md inline-block max-w-full break-words">
+                          {allItems[safeActiveIndex].role}
                         </span>
                       </div>
-                    </div>
-
-                    <span className="text-[11px] font-bold uppercase tracking-wider bg-brand-orange text-white px-3 py-1 rounded-md inline-block max-w-full break-words">
-                      {allItems[safeActiveIndex].role}
-                    </span>
-                  </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 {/* Sliding buttons & pagination dots */}
@@ -241,14 +254,29 @@ export default function Testimoni({ items, lang }: TestimoniProps) {
             ) : (
               <p className="text-center text-slate-500 italic">Belum ada testimoni.</p>
             )}
-          </div>
+          </Reveal>
         </div>
       </div>
 
       {/* Testimonial Submission Modal Popup */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-slate-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden transform transition-all animate-scale-up">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-slate-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden"
+            >
             
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-brand-primary to-indigo-600 px-6 py-5 text-white flex items-center justify-between">
@@ -393,9 +421,10 @@ export default function Testimoni({ items, lang }: TestimoniProps) {
               )}
             </div>
 
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 }

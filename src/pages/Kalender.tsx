@@ -4,6 +4,7 @@ import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import PageWithSidebar from '../components/PageWithSidebar';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import { Reveal, EASE_OUT_EXPO } from '../components/MotionPrimitives';
 
 interface KalenderProps {
   content: SchoolContent;
@@ -13,15 +14,15 @@ interface KalenderProps {
 export default function Kalender({ content, lang }: KalenderProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.58, ease: EASE_OUT_EXPO }}
       className="pt-20 pb-8"
     >
       <PageWithSidebar lang={lang}>
         <div className="relative space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <Reveal immediate className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-brand-navy dark:text-white tracking-tight">
                 {lang === 'id' ? 'Kalender & Agenda Kegiatan Sekolah' : 'School Calendar & Agenda'}
@@ -32,14 +33,16 @@ export default function Kalender({ content, lang }: KalenderProps) {
                   : 'Schedule of academic activities, national holidays, and school events.'}
               </p>
             </div>
-          </div>
+          </Reveal>
 
-          <CalendarComponent
-            lang={lang}
-            agenda={content.agenda}
-            kalenderPendidikan={content.kalenderPendidikan}
-            sebSettings={content.sebSettings}
-          />
+          <Reveal immediate delay={0.14}>
+            <CalendarComponent
+              lang={lang}
+              agenda={content.agenda}
+              kalenderPendidikan={content.kalenderPendidikan}
+              sebSettings={content.sebSettings}
+            />
+          </Reveal>
           <EditSectionOverlay section="agenda" />
         </div>
       </PageWithSidebar>

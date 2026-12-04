@@ -10,16 +10,18 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  ExternalLink,
+  Download,
   User,
   Building2,
   Calendar,
   Hash,
   Layers,
   GraduationCap,
+  Loader2,
 } from 'lucide-react';
 import { DigitalBookItem } from '../types';
 import BookCoverArtwork from './BookCoverArtwork';
+import { triggerVerifiedDownload } from '../utils/driveDownload';
 
 interface FlipbookReaderModalProps {
   book: DigitalBookItem | null;
@@ -88,6 +90,8 @@ export default function FlipbookReaderModal({ book, lang, onClose }: FlipbookRea
   const [showInfoPanel, setShowInfoPanel] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [zoom, setZoom] = useState(1);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const touchStartXRef = useRef<number | null>(null);
   const flipTimerRef = useRef<number | null>(null);
@@ -148,6 +152,8 @@ export default function FlipbookReaderModal({ book, lang, onClose }: FlipbookRea
       setMobilePageIndex(0);
       setZoom(1);
       setShowInfoPanel(false);
+      setDownloadError(null);
+      setIsDownloadingPdf(false);
       document.body.style.overflow = 'hidden';
     }
     return () => {
@@ -264,16 +270,45 @@ export default function FlipbookReaderModal({ book, lang, onClose }: FlipbookRea
               Kecamatan Jenu, Kabupaten Tuban · Gerakan Literasi Sekolah
             </p>
             {isValidExternalUrl(book.pdfUrl) && (
-              <a
-                href={book.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-primary text-slate-950 font-bold text-xs hover:bg-white transition-colors"
-              >
-                <span>{lang === 'id' ? 'Unduh PDF Asli' : 'Download PDF'}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  disabled={isDownloadingPdf}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    if (!book.pdfUrl || isDownloadingPdf) return;
+                    setIsDownloadingPdf(true);
+                    setDownloadError(null);
+                    try {
+                      const res = await triggerVerifiedDownload({
+                        url: book.pdfUrl,
+                        title: book.title,
+                        fileType: 'pdf',
+                      });
+                      if (!res.ok) {
+                        setDownloadError(res.error || 'Gagal mengunduh berkas PDF.');
+                      }
+                    } finally {
+                      setIsDownloadingPdf(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-primary text-slate-950 font-bold text-xs hover:bg-white transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <span>
+                    {isDownloadingPdf
+                      ? (lang === 'id' ? 'Mengunduh...' : 'Downloading...')
+                      : (lang === 'id' ? 'Unduh PDF Asli' : 'Download PDF')}
+                  </span>
+                  {isDownloadingPdf ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                {downloadError && (
+                  <p className="text-[11px] text-rose-300 leading-snug">{downloadError}</p>
+                )}
+              </div>
             )}
           </div>
         </div>

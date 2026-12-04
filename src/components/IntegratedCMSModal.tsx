@@ -210,7 +210,7 @@ export default function IntegratedCMSModal() {
                         value={item.url || ''}
                         onChange={e => updateContentListItem('dokumen', item.id, 'url', e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all"
-                        placeholder="Contoh: https://drive.google.com/..."
+                        placeholder="Contoh: https://drive.google.com/file/d/.../view"
                       />
                     </div>
                   </div>
@@ -322,13 +322,13 @@ export default function IntegratedCMSModal() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">URL Unduhan Langsung</label>
+                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">URL Unduhan Langsung / Google Drive</label>
                       <input
                         type="text"
                         value={item.url || ''}
                         onChange={e => updateContentListItem('unduhan', item.id, 'url', e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg font-mono text-xs"
-                        placeholder="https://..."
+                        placeholder="Contoh: https://drive.google.com/file/d/.../view"
                       />
                     </div>
                   </div>
@@ -1103,7 +1103,7 @@ export default function IntegratedCMSModal() {
                             updateContentField('perpustakaan', { ...content.perpustakaan, dokumen: newDocs });
                           }}
                           className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-600 focus:ring-1 focus:ring-brand-primary outline-none"
-                          placeholder="Contoh: https://drive.google.com/..."
+                          placeholder="Contoh: https://drive.google.com/file/d/.../view"
                         />
                       </div>
                     </div>
@@ -1488,7 +1488,7 @@ export default function IntegratedCMSModal() {
                             updateContentField('uks', { ...content.uks, dokumen: newDocs });
                           }}
                           className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-600 focus:ring-1 focus:ring-brand-orange outline-none"
-                          placeholder="Contoh: https://drive.google.com/..."
+                          placeholder="Contoh: https://drive.google.com/file/d/.../view"
                         />
                       </div>
                     </div>
@@ -1671,7 +1671,7 @@ export default function IntegratedCMSModal() {
                           newDocs[idx] = { ...newDocs[idx], url: e.target.value };
                           updateContentField('komite', { ...content.komite, dokumen: newDocs });
                         }}
-                        placeholder="URL Dokumen"
+                        placeholder="URL Dokumen (Contoh: https://drive.google.com/...)"
                         className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg"
                       />
                     </div>

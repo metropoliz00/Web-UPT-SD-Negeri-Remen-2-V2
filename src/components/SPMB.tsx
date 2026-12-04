@@ -5,6 +5,8 @@ import Toast, { ToastType } from './Toast';
 import { useCMS } from '../context/CMSContext';
 import { getRegistrants, addRegistrant, updateRegistrant, deleteRegistrant } from '../supabase';
 import { getValidRegistrationLink } from '../utils/spmbLink';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, StaggerGroup, StaggerItem, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface SPMBProps {
   config: PPDBConfig;
@@ -251,7 +253,7 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Penerimaan Siswa Baru' : 'Admissions Portal'}
           </span>
@@ -264,13 +266,14 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             ) : 'Admissions SPMB Online 2026/2027'}
           </h2>
           <div className="h-1 w-20 bg-brand-primary mx-auto rounded-full" />
-        </div>
+        </Reveal>
 
         {/* Highlight row: Live Counter and Countdown */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10 items-stretch">
           
           {/* Quota Counter Card */}
-          <div className="lg:col-span-6 bg-white dark:bg-slate-900 shadow-xl border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
+          <Reveal direction="left" distance={24} className="lg:col-span-6 flex">
+          <div className="w-full bg-white dark:bg-slate-900 shadow-xl border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{lang === 'id' ? 'Status Penerimaan' : 'Quota Intake Status'}</span>
@@ -337,9 +340,11 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
               </button>
             )}
           </div>
+          </Reveal>
 
           {/* SPMB Closure Countdown Clock */}
-          <div className="lg:col-span-6 bg-brand-navy text-white shadow-xl rounded-2xl p-5 sm:p-7 flex flex-col justify-between border border-white/5 relative overflow-hidden">
+          <Reveal direction="right" distance={20} delay={0.14} className="lg:col-span-6 flex">
+          <div className="w-full bg-brand-navy text-white shadow-xl rounded-2xl p-5 sm:p-7 flex flex-col justify-between border border-white/5 relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,#FF914910,transparent_50%)] pointer-events-none" />
             
             <div className="space-y-2">
@@ -353,29 +358,30 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             </div>
 
             {/* Countdown Grid boxes */}
-            <div className="grid grid-cols-4 gap-2 sm:gap-4 py-5 sm:py-6">
+            <StaggerGroup stagger={0.11} delayChildren={0.18} className="grid grid-cols-4 gap-2 sm:gap-4 py-5 sm:py-6">
               {[
                 { label: lang === 'id' ? 'Hari' : 'Days', val: timeLeft.days },
                 { label: lang === 'id' ? 'Jam' : 'Hours', val: timeLeft.hours },
                 { label: lang === 'id' ? 'Menit' : 'Mins', val: timeLeft.minutes },
                 { label: lang === 'id' ? 'Detik' : 'Secs', val: timeLeft.seconds }
               ].map((time, idx) => (
-                <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-2 sm:p-4 text-center min-w-0">
+                <StaggerItem key={idx} distance={14} className="bg-white/5 border border-white/10 rounded-xl p-2 sm:p-4 text-center min-w-0">
                   <div className="font-display font-extrabold text-lg sm:text-3xl text-brand-orange tabular-nums">
                     {String(time.val).padStart(2, '0')}
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-slate-300 uppercase font-bold tracking-wider mt-1 truncate">
                     {time.label}
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
 
             <div className="text-xs sm:text-[13px] text-slate-300 font-normal border-t border-white/10 pt-4 flex flex-wrap justify-between items-center gap-1.5">
               <span>{lang === 'id' ? 'Tanggal Batas Akhir:' : 'Admission End Date:'}</span>
               <span className="font-semibold text-brand-orange tabular-nums">20 Juli 2026, 23:59 WIB</span>
             </div>
           </div>
+          </Reveal>
         </div>
 
         {/* Requirements and Process Tree layout */}
@@ -383,7 +389,7 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
           
           {/* Left Column: Requirements & Deadlines Table */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
+            <Reveal direction="left" distance={22} className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
               <h3 className="font-display font-bold text-lg sm:text-xl mb-5 text-slate-800 dark:text-white flex items-center space-x-2">
                 <FileText className="h-5 w-5 text-brand-primary" />
                 <span>{lang === 'id' ? 'Dokumen & Syarat Pendaftaran' : 'Admissions Requirements'}</span>
@@ -397,10 +403,10 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
 
             {/* Waves Calendar table */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
+            <Reveal direction="left" distance={20} delay={0.14} className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm">
               <h3 className="font-display font-bold text-lg sm:text-xl mb-5 text-slate-800 dark:text-white flex items-center space-x-2">
                 <Calendar className="h-5 w-5 text-brand-primary" />
                 <span>{lang === 'id' ? 'Jadwal Penting SPMB' : 'Admissions Schedule Timeline'}</span>
@@ -424,22 +430,22 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Reveal>
           </div>
 
           {/* Right Column: Dynamic Flow process steps (Alur Pendaftaran) */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm space-y-5">
+          <Reveal direction="right" distance={20} delay={0.16} className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 rounded-2xl shadow-sm space-y-5">
             <h3 className="font-display font-bold text-lg sm:text-xl text-slate-800 dark:text-white flex items-center space-x-2">
               <Sparkles className="h-5 w-5 text-brand-primary" />
               <span>{lang === 'id' ? 'Alur & Prosedur Pendaftaran' : 'Steps to Register'}</span>
             </h3>
 
-            <div className="space-y-5 relative pl-4">
+            <StaggerGroup stagger={0.12} className="space-y-5 relative pl-4">
               {/* Line */}
               <div className="absolute left-[29px] top-4 bottom-4 w-px bg-slate-200 dark:bg-slate-800" />
               
               {config.alur.map((a) => (
-                <div key={a.step} className="flex items-start space-x-4 relative">
+                <StaggerItem key={a.step} distance={14} className="flex items-start space-x-4 relative">
                   <div className="h-8 w-8 rounded-full bg-brand-primary text-slate-950 font-bold text-xs flex items-center justify-center shadow-md border-2 border-white dark:border-slate-900 flex-shrink-0 tabular-nums">
                     {a.step}
                   </div>
@@ -447,14 +453,15 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
                     <h4 className="text-sm sm:text-[15px] font-bold text-slate-800 dark:text-white break-words">{a.title}</h4>
                     <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed font-normal break-words">{a.desc}</p>
                   </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerGroup>
+          </Reveal>
         </div>
 
         {/* Table of Registered and Accepted Students */}
-        <div id="daftar-siswa-diterima" className="mt-10 bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <Reveal delay={0.12} className="mt-10">
+        <div id="daftar-siswa-diterima" className="bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
             <div>
               <h3 className="font-display font-bold text-xl text-slate-800 dark:text-white flex items-center gap-2">
@@ -662,12 +669,28 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
             )}
           </div>
         </div>
+        </Reveal>
       </div>
 
       {/* Online Registration Form Modal Container */}
-      {showRegForm && (
-        <div className="fixed inset-0 bg-slate-950/80 flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <AnimatePresence>
+        {showRegForm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            onClick={() => setShowRegForm(false)}
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+            >
             {/* Close */}
             <button
               onClick={() => setShowRegForm(false)}
@@ -902,9 +925,10 @@ export default function SPMBOnline({ config, lang }: SPMBProps) {
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Toast 
         message={toast.message}

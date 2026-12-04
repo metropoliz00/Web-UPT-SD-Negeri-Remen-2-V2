@@ -4,6 +4,7 @@ import { SchoolContent } from '../types';
 import { motion } from 'motion/react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
 import PageWithSidebar from '../components/PageWithSidebar';
+import { Reveal, EASE_OUT_EXPO } from '../components/MotionPrimitives';
 
 interface Props {
   content: SchoolContent;
@@ -13,17 +14,17 @@ interface Props {
 export default function HalamanEkskul({ content, lang }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.58, ease: EASE_OUT_EXPO }}
       className="pt-20"
     >
       <PageWithSidebar lang={lang}>
         <div className="relative space-y-6">
           <Ekstrakurikuler items={content.ekstrakurikuler} lang={lang} />
           {/* Ekstrakurikuler Structure Section */}
-          <div className="pb-4">
+          <Reveal className="pb-4">
             <div className="text-center mb-8">
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
                 {lang === 'id' ? 'Struktur Organisasi Ekstrakurikuler' : 'Extracurricular Organization Structure'}
@@ -38,7 +39,7 @@ export default function HalamanEkskul({ content, lang }: Props) {
                 referrerPolicy="no-referrer"
                />
             </div>
-          </div>
+          </Reveal>
           <EditSectionOverlay section="ekskul" />
         </div>
       </PageWithSidebar>

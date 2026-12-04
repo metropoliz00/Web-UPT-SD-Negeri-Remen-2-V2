@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FAQItem } from '../types';
 import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
 
 interface FAQProps {
   items: FAQItem[];
@@ -19,7 +20,7 @@ export default function FAQ({ items, lang }: FAQProps) {
       <div className="site-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Section Header */}
-          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3.5 text-center lg:text-left">
+          <Reveal direction="left" distance={22} className="lg:col-span-4 lg:sticky lg:top-24 space-y-3.5 text-center lg:text-left">
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
               FAQ
             </span>
@@ -33,15 +34,16 @@ export default function FAQ({ items, lang }: FAQProps) {
                 : 'Providing practical answers regarding admissions, uniforms, curriculum, and pricing.'
               }
             </p>
-          </div>
+          </Reveal>
 
           {/* Accordion Stack list */}
-          <div className="lg:col-span-8 space-y-3.5">
+          <StaggerGroup stagger={0.1} className="lg:col-span-8 space-y-3.5">
             {items.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
-                <div
+                <StaggerItem
                   key={faq.id}
+                  distance={16}
                   className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all duration-300"
                 >
                   {/* Trigger Button bar */}
@@ -79,10 +81,10 @@ export default function FAQ({ items, lang }: FAQProps) {
                       </div>
                     </div>
                   </div>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerGroup>
         </div>
       </div>
     </section>

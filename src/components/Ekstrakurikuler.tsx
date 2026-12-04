@@ -1,6 +1,7 @@
 import React from 'react';
 import * as Icons from 'lucide-react';
 import { EkstrakurikulerItem } from '../types';
+import { Reveal, StaggerGroup, StaggerItem } from './MotionPrimitives';
 
 interface EkstrakurikulerProps {
   items: EkstrakurikulerItem[];
@@ -19,7 +20,7 @@ export default function Ekstrakurikuler({ items, lang }: EkstrakurikulerProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Pengembangan Diri' : 'Extracurriculars'}
           </span>
@@ -33,14 +34,14 @@ export default function Ekstrakurikuler({ items, lang }: EkstrakurikulerProps) {
               : 'Equipping leadership, sportsmanship, creativity, and humanitarian values in students beyond class hours.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {/* Extracurricular grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <StaggerGroup stagger={0.11} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
           {items.map((item) => (
+            <StaggerItem key={item.id} className="flex">
             <div
-              key={item.id}
-              className="group relative bg-slate-50/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800/80 rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-orange/10 cursor-pointer overflow-hidden flex flex-col justify-between min-h-[180px]"
+              className="w-full group relative bg-slate-50/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800/80 rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-orange/10 cursor-pointer overflow-hidden flex flex-col justify-between min-h-[180px]"
             >
               {/* Soft Orange Glow on hover */}
               <div className="absolute inset-0 bg-gradient-to-br from-brand-orange/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -70,8 +71,9 @@ export default function Ekstrakurikuler({ items, lang }: EkstrakurikulerProps) {
                 {lang === 'id' ? 'Gabung Klub' : 'Join Club'} →
               </div>
             </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

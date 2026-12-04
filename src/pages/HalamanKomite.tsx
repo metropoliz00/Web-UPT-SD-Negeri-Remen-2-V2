@@ -6,6 +6,7 @@ import * as Icons from 'lucide-react';
 import DocumentTable from '../components/DocumentTable';
 import NumberCounter from '../components/NumberCounter';
 import PageWithSidebar from '../components/PageWithSidebar';
+import { Reveal, StaggerGroup, StaggerItem, EASE_OUT_EXPO } from '../components/MotionPrimitives';
 
 interface KomiteProps {
   content: SchoolContent;
@@ -105,10 +106,10 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.58, ease: EASE_OUT_EXPO }}
       className="pt-20 pb-8 min-h-screen bg-slate-50 dark:bg-slate-900"
     >
       <PageWithSidebar lang={lang}>
@@ -116,7 +117,7 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
           <EditSectionOverlay section="komite" />
 
           {/* Hero Section */}
-          <div className="text-center mb-10 lg:mb-12">
+          <Reveal immediate className="text-center mb-10 lg:mb-12">
             <span className="px-4 py-1.5 bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary rounded-lg text-xs font-bold uppercase tracking-widest inline-block mb-3">
               {lang === 'id' ? 'Mitra Sekolah & Masyarakat' : 'School & Community Partner'}
             </span>
@@ -128,10 +129,10 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                 ? 'Bersinergi bersama orang tua, tokoh masyarakat, dan pihak sekolah mewujudkan pendidikan dasar yang bermutu, transparan, dan berkarakter di UPT SD Negeri Remen 2.'
                 : 'Partnering with parents and the local community to foster transparent, high-quality basic education at UPT SD Negeri Remen 2.'}
             </p>
-          </div>
+          </Reveal>
 
           {/* Main Overview Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-100 dark:border-slate-700/60 mb-12">
+          <Reveal immediate delay={0.14} className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-slate-100 dark:border-slate-700/60 mb-12">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Left Image */}
               <div className="lg:col-span-5 aspect-[16/10] sm:aspect-video lg:aspect-auto lg:h-full lg:min-h-[340px] relative">
@@ -180,21 +181,21 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Struktur Organisasi Komite Section */}
           <div className="mb-14 space-y-8">
-            <div className="text-center">
+            <Reveal className="text-center">
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
                 {lang === 'id'
                   ? 'Struktur Organisasi Komite Sekolah'
                   : 'School Committee Organization Structure'}
               </h2>
               <div className="h-1 w-16 bg-brand-orange rounded-full mx-auto mt-3" />
-            </div>
+            </Reveal>
 
             {/* Bagan Struktur Image Card */}
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-5 sm:p-6 border border-slate-100 dark:border-slate-700/60">
+            <Reveal delay={0.12} className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-5 sm:p-6 border border-slate-100 dark:border-slate-700/60">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
                 <div>
                   <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">
@@ -246,12 +247,12 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                   }}
                 />
               </div>
-            </div>
+            </Reveal>
 
             {/* Daftar Pengurus & Anggota Komite */}
             {pengurusList.length > 0 && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <Reveal className="flex items-center justify-between gap-2">
                   <h3 className="font-display font-bold text-lg sm:text-xl text-brand-navy dark:text-white">
                     {lang === 'id'
                       ? 'Susunan Pengurus & Anggota Komite'
@@ -260,13 +261,13 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                     {pengurusList.length} {lang === 'id' ? 'Pengurus' : 'Members'}
                   </span>
-                </div>
+                </Reveal>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <StaggerGroup stagger={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {pengurusList.map((member) => (
+                    <StaggerItem key={member.id} className="flex">
                     <article
-                      key={member.id}
-                      className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-sm hover:shadow-md transition-all overflow-hidden flex items-center gap-4 p-4"
+                      className="w-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-sm hover:shadow-md transition-all overflow-hidden flex items-center gap-4 p-4"
                     >
                       <div className="h-20 w-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 shrink-0 border border-slate-200/60 dark:border-slate-600/50">
                         {member.photo && !failedPhotos[member.id] ? (
@@ -298,71 +299,70 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                         )}
                       </div>
                     </article>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerGroup>
               </div>
             )}
           </div>
 
           {/* Peran & Fungsi Section */}
           <div className="mb-14">
-            <div className="text-center mb-8">
+            <Reveal className="text-center mb-8">
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
                 {lang === 'id' ? 'Peran & Fungsi Komite' : 'Committee Roles & Functions'}
               </h2>
               <div className="h-1 w-16 bg-brand-primary rounded-full mx-auto mt-3" />
-            </div>
+            </Reveal>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <StaggerGroup stagger={0.11} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
               {(komite.peranFungsi || []).map((f) => (
-                <div
-                  key={f.id}
-                  className="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all"
-                >
-                  <div className="p-3 bg-brand-primary/10 dark:bg-brand-primary/20 rounded-xl w-fit mb-4">
-                    {getIcon(f.iconName)}
+                <StaggerItem key={f.id} className="flex">
+                  <div className="w-full p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all">
+                    <div className="p-3 bg-brand-primary/10 dark:bg-brand-primary/20 rounded-xl w-fit mb-4">
+                      {getIcon(f.iconName)}
+                    </div>
+                    <h4 className="text-base font-bold text-slate-950 dark:text-white mb-2">{f.nama}</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{f.deskripsi}</p>
                   </div>
-                  <h4 className="text-base font-bold text-slate-950 dark:text-white mb-2">{f.nama}</h4>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{f.deskripsi}</p>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
 
           {/* Programs / Agenda Section */}
           <div>
-            <div className="text-center mb-8">
+            <Reveal className="text-center mb-8">
               <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-slate-950 dark:text-white uppercase tracking-tight">
                 {lang === 'id' ? 'Program Kerja & Kolaborasi' : 'Work Programs & Collaboration'}
               </h2>
               <div className="h-1 w-16 bg-brand-orange rounded-full mx-auto mt-3" />
-            </div>
+            </Reveal>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
+            <StaggerGroup stagger={0.11} className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
               {(komite.program || []).map((p, idx) => (
-                <div
-                  key={p.id}
-                  className="relative p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <span className="absolute top-6 right-6 text-4xl font-black text-brand-primary/10 tabular-nums">
-                      0{idx + 1}
-                    </span>
-                    <span className="px-2.5 py-1 bg-brand-orange/10 text-brand-orange rounded-lg text-[11px] font-bold uppercase tracking-wider block w-fit mb-4">
-                      {p.jadwal}
-                    </span>
-                    <h4 className="text-lg font-bold text-slate-950 dark:text-white mb-2">{p.nama}</h4>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-                      {p.deskripsi}
-                    </p>
+                <StaggerItem key={p.id} className="flex">
+                  <div className="w-full relative p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <span className="absolute top-6 right-6 text-4xl font-black text-brand-primary/10 tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span className="px-2.5 py-1 bg-brand-orange/10 text-brand-orange rounded-lg text-[11px] font-bold uppercase tracking-wider block w-fit mb-4">
+                        {p.jadwal}
+                      </span>
+                      <h4 className="text-lg font-bold text-slate-950 dark:text-white mb-2">{p.nama}</h4>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                        {p.deskripsi}
+                      </p>
+                    </div>
+                    <div className="border-t border-slate-100 dark:border-slate-700/40 pt-4 flex items-center text-xs font-bold text-brand-primary">
+                      <Icons.Handshake className="h-4 w-4 mr-2" />
+                      <span>{lang === 'id' ? 'Sinergi Sekolah & Wali Murid' : 'School & Parent Synergy'}</span>
+                    </div>
                   </div>
-                  <div className="border-t border-slate-100 dark:border-slate-700/40 pt-4 flex items-center text-xs font-bold text-brand-primary">
-                    <Icons.Handshake className="h-4 w-4 mr-2" />
-                    <span>{lang === 'id' ? 'Sinergi Sekolah & Wali Murid' : 'School & Parent Synergy'}</span>
-                  </div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGroup>
           </div>
 
           <DocumentTable

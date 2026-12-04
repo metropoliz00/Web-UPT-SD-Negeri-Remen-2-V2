@@ -10,6 +10,8 @@ import {
   User,
 } from 'lucide-react';
 import { GuruItem } from '../types';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface GuruProps {
   items: GuruItem[];
@@ -67,7 +69,7 @@ export default function Guru({
       <div className="site-container space-y-10 sm:space-y-12">
         {/* Optional Top Card: Sambutan Kepala Sekolah (Dashboard GTK style) */}
         {showHeadmaster && headmasterName && (
-          <div className="bg-white dark:bg-slate-900 border border-brand-primary/25 dark:border-slate-800 rounded-2xl p-5 sm:p-7 lg:p-8 shadow-sm">
+          <Reveal direction="up" distance={24} className="bg-white dark:bg-slate-900 border border-brand-primary/25 dark:border-slate-800 rounded-2xl p-5 sm:p-7 lg:p-8 shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
               {/* Headmaster Portrait */}
               <div className="md:col-span-4 lg:col-span-3 flex justify-center md:justify-start">
@@ -161,13 +163,13 @@ export default function Guru({
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         )}
 
         {/* Bottom Section: Pendidik dan Tenaga Kependidikan */}
         <div className="space-y-5 sm:space-y-6">
           {/* Header Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <Reveal className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <h2 className="font-display font-extrabold text-xl sm:text-2xl lg:text-[1.75rem] text-brand-navy dark:text-white tracking-tight leading-tight text-balance">
                 {lang === 'id'
@@ -200,7 +202,7 @@ export default function Guru({
                 )}
               </button>
             </div>
-          </div>
+          </Reveal>
 
           {/* Empty State */}
           {items.length === 0 ? (
@@ -211,7 +213,7 @@ export default function Guru({
             </div>
           ) : !showAll ? (
             /* Running Carousel Mode */
-            <div className="space-y-5">
+            <Reveal direction="up" distance={18} delay={0.14} className="space-y-5">
               <div className="gtk-carousel-wrapper relative overflow-hidden py-1">
                 {/* Subtle edge fade masks */}
                 <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-brand-bg/90 dark:from-slate-950/90 to-transparent z-10" />
@@ -281,15 +283,22 @@ export default function Guru({
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
               </div>
-            </div>
+            </Reveal>
           ) : (
             /* Expanded Grid Mode: Show All Teachers & Staff */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {items.map((guru) => (
-                <article
+              {items.map((guru, idx) => (
+                <Reveal
                   key={guru.id}
+                  direction="up"
+                  distance={18}
+                  delay={Math.min(idx * 0.09, 0.45)}
+                  immediate
+                  className="flex"
+                >
+                <article
                   onClick={() => setSelectedGuru(guru)}
-                  className="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                  className="w-full group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col justify-between"
                 >
                   <div className="aspect-[4/5] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                     {guru.photo && !failedImages[guru.id] ? (
@@ -370,6 +379,7 @@ export default function Guru({
                     )}
                   </div>
                 </article>
+                </Reveal>
               ))}
             </div>
           )}
@@ -377,15 +387,24 @@ export default function Guru({
       </div>
 
       {/* Detail Modal when clicking any GTK card */}
-      {selectedGuru && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSelectedGuru(null)}
-        >
-          <div
-            className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {selectedGuru && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setSelectedGuru(null)}
           >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
               type="button"
               onClick={() => setSelectedGuru(null)}
@@ -469,9 +488,10 @@ export default function Guru({
                 </div>
               )}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 }

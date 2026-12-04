@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { BeritaItem } from '../types';
 import { Calendar, Search, ArrowRight, User, Tag, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface BeritaProps {
   items: BeritaItem[];
@@ -61,7 +63,7 @@ export default function Berita({ items, lang }: BeritaProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Kabar Sekolah' : 'News & Blog'}
           </span>
@@ -75,10 +77,10 @@ export default function Berita({ items, lang }: BeritaProps) {
               : 'Keep up with learning activities, campus launches, and local achievement highlights.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {/* Filter Toolbar */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8 items-center">
+        <Reveal delay={0.12} className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8 items-center">
           
           {/* Main Filter Tab list */}
           <div className="lg:col-span-8">
@@ -116,60 +118,68 @@ export default function Berita({ items, lang }: BeritaProps) {
               className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-primary"
             />
           </div>
-        </div>
+        </Reveal>
 
         {/* News Grid Column Cards */}
         {currentItems.length > 0 ? (
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-              {currentItems.map((article) => (
-                <div
-                  key={article.id}
-                  className="group bg-slate-50/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between"
+              {currentItems.map((article, idx) => (
+                <Reveal
+                  key={`${article.id}-${selectedCategory}-${currentPage}`}
+                  direction="up"
+                  distance={20}
+                  delay={Math.min(idx * 0.12, 0.4)}
+                  immediate={searchQuery.length > 0 || selectedCategory !== 'Semua' || currentPage > 1}
+                  className="flex"
                 >
-                  {/* Thumbnail header */}
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={article.thumbnail}
-                      alt={article.title}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <span className="absolute top-3.5 left-3.5 bg-brand-primary text-slate-950 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
-                      {article.category}
-                    </span>
-                  </div>
+                  <div
+                    className="w-full group bg-slate-50/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between"
+                  >
+                    {/* Thumbnail header */}
+                    <div className="relative aspect-video overflow-hidden">
+                      <img
+                        src={article.thumbnail}
+                        alt={article.title}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <span className="absolute top-3.5 left-3.5 bg-brand-primary text-slate-950 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
+                        {article.category}
+                      </span>
+                    </div>
 
-                  {/* Body Content */}
-                  <div className="p-5 sm:p-6 flex-grow flex flex-col justify-between space-y-4">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                        <Calendar className="h-3.5 w-3.5" />
-                        <span>{article.date}</span>
-                        <span className="mx-1">•</span>
-                        <User className="h-3.5 w-3.5" />
-                        <span>Admin</span>
+                    {/* Body Content */}
+                    <div className="p-5 sm:p-6 flex-grow flex flex-col justify-between space-y-4">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          <Calendar className="h-3.5 w-3.5" />
+                          <span>{article.date}</span>
+                          <span className="mx-1">•</span>
+                          <User className="h-3.5 w-3.5" />
+                          <span>Admin</span>
+                        </div>
+
+                        <h3 className="font-display font-bold text-base sm:text-[17px] text-slate-800 dark:text-white leading-snug group-hover:text-brand-primary transition-colors line-clamp-2">
+                          {article.title}
+                        </h3>
+
+                        <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed line-clamp-3">
+                          {article.summary}
+                        </p>
                       </div>
 
-                      <h3 className="font-display font-bold text-base sm:text-[17px] text-slate-800 dark:text-white leading-snug group-hover:text-brand-primary transition-colors line-clamp-2">
-                        {article.title}
-                      </h3>
-
-                      <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed line-clamp-3">
-                        {article.summary}
-                      </p>
-                    </div>
-
-                    <div className="pt-3.5 border-t border-slate-200/70 dark:border-slate-800 flex justify-between items-center">
-                      <button
-                        onClick={() => setActiveArticle(article)}
-                        className="text-xs font-bold uppercase tracking-wider text-brand-primary group-hover:text-brand-orange transition-colors flex items-center space-x-1 cursor-pointer"
-                      >
-                        <span>{lang === 'id' ? 'Baca Selengkapnya' : 'Read Full Story'}</span>
-                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
-                      </button>
+                      <div className="pt-3.5 border-t border-slate-200/70 dark:border-slate-800 flex justify-between items-center">
+                        <button
+                          onClick={() => setActiveArticle(article)}
+                          className="text-xs font-bold uppercase tracking-wider text-brand-primary group-hover:text-brand-orange transition-colors flex items-center space-x-1 cursor-pointer"
+                        >
+                          <span>{lang === 'id' ? 'Baca Selengkapnya' : 'Read Full Story'}</span>
+                          <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
 
@@ -216,64 +226,80 @@ export default function Berita({ items, lang }: BeritaProps) {
       </div>
 
       {/* Article Detail Full Reader Modal */}
-      {activeArticle && (
-        <div className="fixed inset-0 bg-slate-950/85 flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-            {/* Thumbnail banner */}
-            <div className="relative bg-slate-950 flex items-center justify-center p-2 sm:p-4">
-              <img
-                src={activeArticle.thumbnail}
-                alt={activeArticle.title}
-                className="w-full max-h-[48vh] sm:max-h-[55vh] object-contain rounded-xl"
-              />
-              <button
-                onClick={() => setActiveArticle(null)}
-                className="absolute top-4 right-4 bg-slate-950/65 hover:bg-slate-950 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-10 transition-colors cursor-pointer"
-              >
-                ✕
-              </button>
-              <div className="absolute top-4 left-4">
-                <span className="bg-brand-primary text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-md uppercase tracking-widest shadow">
-                  {activeArticle.category}
-                </span>
-              </div>
-            </div>
-
-            {/* Read Content */}
-            <div className="p-5 sm:p-8 space-y-5">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-4 tabular-nums">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4" />
-                  <span>{activeArticle.date}</span>
-                </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <User className="h-4 w-4" />
-                  <span>Ditulis oleh: Administrator</span>
-                </span>
-              </div>
-
-              <h3 className="font-display font-bold text-xl sm:text-3xl text-slate-800 dark:text-white leading-tight">
-                {activeArticle.title}
-              </h3>
-
-              {/* News Body Paragraphs */}
-              <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-line">
-                {activeArticle.content}
-              </div>
-
-              <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
+      <AnimatePresence>
+        {activeArticle && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.34 }}
+            className="fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+            onClick={() => setActiveArticle(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+            >
+              {/* Thumbnail banner */}
+              <div className="relative bg-slate-950 flex items-center justify-center p-2 sm:p-4">
+                <img
+                  src={activeArticle.thumbnail}
+                  alt={activeArticle.title}
+                  className="w-full max-h-[48vh] sm:max-h-[55vh] object-contain rounded-xl"
+                />
                 <button
                   onClick={() => setActiveArticle(null)}
-                  className="px-6 py-2.5 bg-brand-primary text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all"
+                  className="absolute top-4 right-4 bg-slate-950/65 hover:bg-slate-950 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-10 transition-colors cursor-pointer"
                 >
-                  {lang === 'id' ? 'Selesai Membaca' : 'Close Reader'}
+                  ✕
                 </button>
+                <div className="absolute top-4 left-4">
+                  <span className="bg-brand-primary text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-md uppercase tracking-widest shadow">
+                    {activeArticle.category}
+                  </span>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+
+              {/* Read Content */}
+              <div className="p-5 sm:p-8 space-y-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-4 tabular-nums">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4" />
+                    <span>{activeArticle.date}</span>
+                  </span>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <User className="h-4 w-4" />
+                    <span>Ditulis oleh: Administrator</span>
+                  </span>
+                </div>
+
+                <h3 className="font-display font-bold text-xl sm:text-3xl text-slate-800 dark:text-white leading-tight">
+                  {activeArticle.title}
+                </h3>
+
+                {/* News Body Paragraphs */}
+                <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-line">
+                  {activeArticle.content}
+                </div>
+
+                <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    onClick={() => setActiveArticle(null)}
+                    className="px-6 py-2.5 bg-brand-primary text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    {lang === 'id' ? 'Selesai Membaca' : 'Close Reader'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

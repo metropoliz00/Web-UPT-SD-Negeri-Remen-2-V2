@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCMS } from '../context/CMSContext';
 import { formatIndonesianDate } from './Hero';
 import { ArrowRight, FileText, ExternalLink, BookOpen } from 'lucide-react';
+import { Reveal } from './MotionPrimitives';
 
 interface PageSidebarProps {
   lang: 'id' | 'en';
@@ -39,6 +40,7 @@ export default function PageSidebar({ lang }: PageSidebarProps) {
   return (
     <div className="space-y-5">
       {/* Card 1: Kategori */}
+      <Reveal direction="right" distance={14} delay={0.1}>
       <div className="bg-white dark:bg-slate-900 border border-brand-primary/20 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h3 className="font-display font-bold text-base sm:text-lg text-brand-navy dark:text-white mb-3.5">
           {lang === 'id' ? 'Kategori' : 'Categories'}
@@ -63,8 +65,10 @@ export default function PageSidebar({ lang }: PageSidebarProps) {
           </p>
         )}
       </div>
+      </Reveal>
 
       {/* Card 2: Berita Terbaru */}
+      <Reveal direction="right" distance={14} delay={0.2}>
       <div className="bg-white dark:bg-slate-900 border border-brand-primary/20 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h3 className="font-display font-bold text-base sm:text-lg text-brand-navy dark:text-white mb-3">
           {lang === 'id' ? 'Berita Terbaru' : 'Latest News'}
@@ -103,8 +107,10 @@ export default function PageSidebar({ lang }: PageSidebarProps) {
           </Link>
         </div>
       </div>
+      </Reveal>
 
       {/* Card 3: Pengumuman & Agenda */}
+      <Reveal direction="right" distance={14} delay={0.3}>
       <div className="bg-white dark:bg-slate-900 border border-brand-primary/20 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h3 className="font-display font-bold text-base sm:text-lg text-brand-navy dark:text-white mb-3">
           {lang === 'id' ? 'Pengumuman' : 'Announcements'}
@@ -146,8 +152,10 @@ export default function PageSidebar({ lang }: PageSidebarProps) {
           </Link>
         </div>
       </div>
+      </Reveal>
 
       {/* Card 4: Pustaka Terbaru / Buku Digital Remda Pustaka */}
+      <Reveal direction="right" distance={14} delay={0.4}>
       <div className="bg-white dark:bg-slate-900 border border-brand-primary/20 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h3 className="font-display font-bold text-base sm:text-lg text-brand-navy dark:text-white mb-3">
           {lang === 'id' ? 'Pustaka Terbaru' : 'Latest Library Books'}
@@ -190,6 +198,7 @@ export default function PageSidebar({ lang }: PageSidebarProps) {
           </Link>
         </div>
       </div>
+      </Reveal>
     </div>
   );
 }

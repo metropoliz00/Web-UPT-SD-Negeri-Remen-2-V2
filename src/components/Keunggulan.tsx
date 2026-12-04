@@ -1,6 +1,7 @@
 import React from 'react';
 import * as Icons from 'lucide-react';
 import { KeunggulanItem } from '../types';
+import { Reveal } from './MotionPrimitives';
 
 interface KeunggulanProps {
   items: KeunggulanItem[];
@@ -24,7 +25,7 @@ export default function Keunggulan({ items, lang }: KeunggulanProps) {
       <div className="site-container relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal direction="up" distance={20} className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Mengapa Memilih Kami' : 'Why Choose Us'}
           </span>
@@ -43,14 +44,14 @@ export default function Keunggulan({ items, lang }: KeunggulanProps) {
               : 'Our commitment is syncing modern learning tools with character building for a resilient generation.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {/* 6 Grid Interactive Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-          {items.map((item) => (
+          {items.map((item, idx) => (
+            <Reveal key={item.id} direction="up" distance={20} delay={Math.min(idx * 0.11, 0.55)}>
             <div
-              key={item.id}
-              className="group relative bg-white/60 dark:bg-slate-900/60 backdrop-blur border border-white/70 dark:border-white/10 rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 cursor-pointer overflow-hidden flex flex-col justify-between"
+              className="group h-full relative bg-white/60 dark:bg-slate-900/60 backdrop-blur border border-white/70 dark:border-white/10 rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 cursor-pointer overflow-hidden flex flex-col justify-between"
             >
               {/* Colored Glow overlay on hover */}
               <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -79,6 +80,7 @@ export default function Keunggulan({ items, lang }: KeunggulanProps) {
                 <span>→</span>
               </div>
             </div>
+            </Reveal>
           ))}
         </div>
       </div>

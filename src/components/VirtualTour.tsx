@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, Map, Compass, RotateCcw, Sparkles } from 'lucide-react';
+import { Reveal } from './MotionPrimitives';
 
 interface TourLocation {
   id: string;
@@ -42,7 +43,7 @@ export default function VirtualTour({ lang }: { lang: 'id' | 'en' }) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full">
             {lang === 'id' ? 'Tur Sekolah 360°' : 'Virtual Exploration'}
           </span>
@@ -56,13 +57,13 @@ export default function VirtualTour({ lang }: { lang: 'id' | 'en' }) {
               : 'Take a fully-immersive 360 virtual stroll through our classrooms and yards from anywhere.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {/* Tour Viewer Window Box */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           
           {/* Main Viewer Column */}
-          <div className="lg:col-span-8 space-y-4 flex flex-col justify-between">
+          <Reveal direction="left" distance={22} className="lg:col-span-8 space-y-4 flex flex-col justify-between">
             <div className="relative aspect-video bg-slate-950 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 flex-grow group">
               
               {/* If panoramic mode toggle is on, show simulation screen, else show Map Street view embed */}
@@ -135,10 +136,10 @@ export default function VirtualTour({ lang }: { lang: 'id' | 'en' }) {
                 <span>{isPanoramicMode ? 'Street Map Mode' : 'Panoramic Mode'}</span>
               </button>
             </div>
-          </div>
+          </Reveal>
 
           {/* Location Selector Sidebar Column */}
-          <div className="lg:col-span-4 space-y-4">
+          <Reveal direction="right" distance={22} delay={0.08} className="lg:col-span-4 space-y-4">
             <h3 className="font-display font-bold text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center space-x-2">
               <Map className="h-4 w-4 text-brand-orange" />
               <span>{lang === 'id' ? 'Pilih Ruang & Lokasi' : 'Choose Campus Point'}</span>
@@ -171,7 +172,7 @@ export default function VirtualTour({ lang }: { lang: 'id' | 'en' }) {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

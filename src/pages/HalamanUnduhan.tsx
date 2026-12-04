@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
 import PageSidebar from '../components/PageSidebar';
-import { Download, FileText, Search, FolderDown, Plus, Settings, Edit3, ExternalLink } from 'lucide-react';
+import { Download, FileText, Search, FolderDown, Plus, Edit3, Loader2 } from 'lucide-react';
 import EditSectionOverlay from '../components/EditSectionOverlay';
+import { triggerVerifiedDownload } from '../utils/driveDownload';
+import { motion } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from '../components/MotionPrimitives';
+import Toast from '../components/Toast';
 
 interface HalamanUnduhanProps {
   lang: 'id' | 'en';
@@ -12,6 +16,12 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
   const { content, isLoggedIn, setActiveSection, addContentListItem } = useCMS();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ visible: boolean; message: string; type: 'error' | 'info' | 'success' }>({
+    visible: false,
+    message: '',
+    type: 'info',
+  });
 
   const unduhanList = content.unduhan || [];
 
@@ -38,25 +48,42 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
     return matchCat && matchQuery;
   });
 
-  const handleDownload = (url: string, title: string) => {
-    if (!url) return;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = title || 'unduhan_sekolah';
-    a.target = '_blank';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  const handleDownload = async (id: string, url: string, title: string, fileType?: string) => {
+    if (!url || downloadingId) return;
+
+    setDownloadingId(id);
+    try {
+      const result = await triggerVerifiedDownload({ url, title, fileType });
+      if (!result.ok) {
+        setToast({
+          visible: true,
+          message:
+            result.error ||
+            (lang === 'id'
+              ? 'Berkas gagal diunduh. Pastikan tautan dapat diakses publik.'
+              : 'Failed to download file. Please ensure the link is publicly accessible.'),
+          type: 'error',
+        });
+      }
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-24 pb-20">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.58, ease: EASE_OUT_EXPO }}
+      className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-24 pb-20"
+    >
       <EditSectionOverlay section="unduhan" />
       
       {/* Hero Header */}
       <div className="bg-gradient-to-r from-brand-navy via-slate-900 to-brand-primary text-white py-14 mb-10 shadow-lg relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
-        <div className="site-container relative z-10 space-y-3">
+        <Reveal immediate direction="up" distance={16} className="site-container relative z-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-brand-orange text-xs font-bold uppercase tracking-widest">
             <FolderDown className="h-4 w-4" />
             {lang === 'id' ? 'Pusat Unduhan Resmi' : 'Official Downloads Center'}
@@ -81,7 +108,7 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
               </button>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
 
       <div className="site-container">
@@ -89,7 +116,7 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
           {/* Main Content Area */}
           <div className="lg:col-span-8 space-y-6">
             {/* Search & Filter Toolbar */}
-            <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <Reveal delay={0.14} immediate className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                 {categories.map((cat) => (
                   <button
@@ -130,14 +157,22 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
                   </button>
                 )}
               </div>
-            </div>
+            </Reveal>
 
             {/* File Items List / Empty State */}
             {filteredItems.length > 0 ? (
               <div className="space-y-3.5">
-                {filteredItems.map((item) => (
+                {filteredItems.map((item, idx) => {
+                  const hasValidUrl = !!(item.url && item.url.trim() && item.url.trim() !== '#');
+                  return (
+                  <Reveal
+                    key={`${item.id}-${selectedCategory}`}
+                    direction="up"
+                    distance={16}
+                    delay={Math.min(idx * 0.1, 0.45)}
+                    immediate={searchQuery.length > 0 || selectedCategory !== 'Semua' || idx < 4}
+                  >
                   <div
-                    key={item.id}
                     className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-brand-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                   >
                     <div className="flex items-start space-x-3.5 min-w-0">
@@ -176,15 +211,27 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleDownload(item.url, item.title)}
-                        className="w-full sm:w-auto px-4 py-2.5 bg-brand-primary hover:bg-brand-primary/90 text-white rounded-xl text-xs font-bold shadow-md hover:scale-102 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        disabled={!hasValidUrl || downloadingId === item.id}
+                        onClick={() => handleDownload(item.id, item.url, item.title, item.fileType)}
+                        className="w-full sm:w-auto px-4 py-2.5 bg-brand-primary hover:bg-brand-primary/90 disabled:opacity-40 disabled:pointer-events-none text-white rounded-xl text-xs font-bold shadow-md hover:scale-102 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        title={hasValidUrl ? (lang === 'id' ? 'Unduh File Langsung' : 'Download File') : (lang === 'id' ? 'Tautan belum tersedia' : 'Link not available')}
                       >
-                        <Download className="h-4 w-4" />
-                        <span>{lang === 'id' ? 'UNDUH' : 'DOWNLOAD'}</span>
+                        {downloadingId === item.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Download className="h-4 w-4" />
+                        )}
+                        <span>
+                          {downloadingId === item.id
+                            ? (lang === 'id' ? 'MENGUNDUH...' : 'DOWNLOADING...')
+                            : (lang === 'id' ? 'UNDUH' : 'DOWNLOAD')}
+                        </span>
                       </button>
                     </div>
                   </div>
-                ))}
+                  </Reveal>
+                  );
+                })}
               </div>
             ) : (
               /* Empty State when no files available */
@@ -224,6 +271,13 @@ export default function HalamanUnduhan({ lang }: HalamanUnduhanProps) {
           </div>
         </div>
       </div>
-    </div>
+      <Toast
+        isVisible={toast.visible}
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, visible: false }))}
+        duration={5000}
+      />
+    </motion.div>
   );
 }

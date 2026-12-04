@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { SchoolContent } from './types';
 import { defaultSchoolContent } from './data/defaultContent';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Helmet } from 'react-helmet-async';
 import { useCMS } from './context/CMSContext';
+import { ScrollProgressBar } from './components/MotionPrimitives';
 
 // Component Imports
 import Header from './components/Header';
@@ -73,7 +74,9 @@ export default function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`min-h-screen bg-brand-bg dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans selection:bg-brand-primary/30 selection:text-slate-900 overflow-x-hidden antialiased relative transition-all duration-300 pb-16 xl:pb-0 ${isLoggedIn ? 'pt-14' : ''}`}>
+      <ScrollProgressBar />
       <AdminControlBar />
       <Helmet>
         <title>{content.schoolName}</title>
@@ -92,30 +95,32 @@ export default function App() {
 
       <main className="relative">
         <AnimatePresence mode="wait">
-          <Routes location={location}>
-            <Route path="/" element={<Navigate to="/beranda" replace />} />
-            <Route path="/beranda" element={<Home content={content} lang={lang} />} />
-            <Route path="/profil" element={<ProfilSekolah content={content} lang={lang} />} />
-            <Route path="/profil/struktur" element={<StrukturOrganisasi content={content} lang={lang} />} />
-            <Route path="/profil/komite" element={<HalamanKomite content={content} lang={lang} />} />
-            <Route path="/profil/guru" element={<HalamanGuru content={content} lang={lang} />} />
-            <Route path="/profil/perpustakaan" element={<HalamanPerpustakaan content={content} lang={lang} />} />
-            <Route path="/profil/uks" element={<HalamanUKS content={content} lang={lang} />} />
-            <Route path="/profil/dokumen" element={<HalamanDokumen lang={lang} />} />
-            <Route path="/akademik" element={<Akademik content={content} lang={lang} />} />
-            <Route path="/akademik/ekstrakurikuler" element={<HalamanEkskul content={content} lang={lang} />} />
-            <Route path="/profil/sarana" element={<HalamanSarana content={content} lang={lang} />} />
-            <Route path="/akademik/kalender" element={<Kalender content={content} lang={lang} />} />
-            <Route path="/prestasi/siswa" element={<PrestasiSiswa content={content} lang={lang} />} />
-            <Route path="/prestasi/guru" element={<PrestasiGuru content={content} lang={lang} />} />
-            <Route path="/prestasi/sekolah" element={<PrestasiSekolah content={content} lang={lang} />} />
-            <Route path="/galeri" element={<HalamanGaleri content={content} lang={lang} />} />
-            <Route path="/unduhan" element={<HalamanUnduhan lang={lang} />} />
-            <Route path="/berita" element={<HalamanBerita content={content} lang={lang} />} />
-            <Route path="/spmb" element={<HalamanSPMB content={content} lang={lang} />} />
-            <Route path="/kontak" element={<HalamanKontak content={content} lang={lang} />} />
-            <Route path="/faq" element={<HalamanFAQ content={content} lang={lang} />} />
-          </Routes>
+          <React.Fragment key={location.pathname}>
+            <Routes location={location}>
+              <Route path="/" element={<Navigate to="/beranda" replace />} />
+              <Route path="/beranda" element={<Home content={content} lang={lang} />} />
+              <Route path="/profil" element={<ProfilSekolah content={content} lang={lang} />} />
+              <Route path="/profil/struktur" element={<StrukturOrganisasi content={content} lang={lang} />} />
+              <Route path="/profil/komite" element={<HalamanKomite content={content} lang={lang} />} />
+              <Route path="/profil/guru" element={<HalamanGuru content={content} lang={lang} />} />
+              <Route path="/profil/perpustakaan" element={<HalamanPerpustakaan content={content} lang={lang} />} />
+              <Route path="/profil/uks" element={<HalamanUKS content={content} lang={lang} />} />
+              <Route path="/profil/dokumen" element={<HalamanDokumen lang={lang} />} />
+              <Route path="/akademik" element={<Akademik content={content} lang={lang} />} />
+              <Route path="/akademik/ekstrakurikuler" element={<HalamanEkskul content={content} lang={lang} />} />
+              <Route path="/profil/sarana" element={<HalamanSarana content={content} lang={lang} />} />
+              <Route path="/akademik/kalender" element={<Kalender content={content} lang={lang} />} />
+              <Route path="/prestasi/siswa" element={<PrestasiSiswa content={content} lang={lang} />} />
+              <Route path="/prestasi/guru" element={<PrestasiGuru content={content} lang={lang} />} />
+              <Route path="/prestasi/sekolah" element={<PrestasiSekolah content={content} lang={lang} />} />
+              <Route path="/galeri" element={<HalamanGaleri content={content} lang={lang} />} />
+              <Route path="/unduhan" element={<HalamanUnduhan lang={lang} />} />
+              <Route path="/berita" element={<HalamanBerita content={content} lang={lang} />} />
+              <Route path="/spmb" element={<HalamanSPMB content={content} lang={lang} />} />
+              <Route path="/kontak" element={<HalamanKontak content={content} lang={lang} />} />
+              <Route path="/faq" element={<HalamanFAQ content={content} lang={lang} />} />
+            </Routes>
+          </React.Fragment>
         </AnimatePresence>
       </main>
 
@@ -139,6 +144,7 @@ export default function App() {
         <PopupBanner imageUrl={content.popupBannerUrl} onClose={() => setShowPopup(false)} />
       )}
     </div>
+    </MotionConfig>
   );
 }
 

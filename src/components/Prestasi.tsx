@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { PrestasiItem } from '../types';
 import { Search, Trophy, Calendar, Award, ZoomIn, SlidersHorizontal } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Reveal, EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface PrestasiProps {
   items: PrestasiItem[];
@@ -27,7 +29,7 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full inline-block">
             {lang === 'id' ? 'Galeri Juara' : 'Hall of Fame'}
           </span>
@@ -35,10 +37,10 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
             {lang === 'id' ? 'Prestasi' : 'Achievements'}
           </h2>
           <div className="h-1 w-20 bg-brand-orange mx-auto rounded-full" />
-        </div>
+        </Reveal>
 
         {/* Filters and Search Bar Row */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 bg-slate-50 dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800/80">
+        <Reveal delay={0.12} className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 bg-slate-50 dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800/80">
           {/* Category Tabs */}
           <div className="flex items-center space-x-1.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
             {(['Semua', 'Siswa', 'Guru', 'Sekolah'] as const).map((cat) => (
@@ -67,16 +69,23 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
               className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-orange"
             />
           </div>
-        </div>
+        </Reveal>
 
         {/* Achievements Grid */}
         {filteredItems.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, idx) => (
+              <Reveal
+                key={`${item.id}-${selectedCategory}`}
+                direction="up"
+                distance={18}
+                delay={Math.min(idx * 0.11, 0.45)}
+                immediate={searchQuery.length > 0 || selectedCategory !== defaultCategory}
+                className="flex"
+              >
               <div
-                key={item.id}
                 onClick={() => setLightboxItem(item)}
-                className="group relative bg-white/70 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
+                className="w-full group relative bg-white/70 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:bg-white dark:hover:bg-slate-900/95 transition-all duration-500 cursor-pointer flex flex-col sm:flex-row"
               >
                 {/* Photo portion */}
                 <div className="relative w-full sm:w-5/12 aspect-[16/10] sm:aspect-auto sm:min-h-[240px] overflow-hidden bg-slate-100 dark:bg-slate-800">
@@ -121,6 +130,7 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
                   </div>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         ) : (
@@ -133,68 +143,84 @@ export default function Prestasi({ items, lang, defaultCategory = 'Semua' }: Pre
       </div>
 
       {/* Modern Lightbox Modal Container */}
-      {lightboxItem && (
-        <div className="fixed inset-0 bg-slate-950/95 flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-            {/* Close button */}
-            <button
-              onClick={() => setLightboxItem(null)}
-              className="absolute top-4 right-4 bg-slate-950/60 hover:bg-slate-950/90 text-white rounded-full p-2.5 text-sm font-bold z-30 transition-colors"
+      <AnimatePresence>
+        {lightboxItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            onClick={() => setLightboxItem(null)}
+            className="fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
             >
-              ✕
-            </button>
+              {/* Close button */}
+              <button
+                onClick={() => setLightboxItem(null)}
+                className="absolute top-4 right-4 bg-slate-950/60 hover:bg-slate-950/90 text-white rounded-full p-2.5 text-sm font-bold z-30 transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              {/* Image Col */}
-              <div className="md:col-span-6 relative bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-3 sm:p-4">
-                <img
-                  src={lightboxItem.image}
-                  alt={lightboxItem.title}
-                  className="max-h-[45vh] md:max-h-[75vh] w-full object-contain rounded-xl"
-                />
-                <span className={`absolute top-4 left-4 text-xs font-extrabold uppercase tracking-widest px-3 py-1 text-white rounded-md ${
-                  lightboxItem.category === 'Siswa' ? 'bg-brand-primary' : lightboxItem.category === 'Guru' ? 'bg-emerald-500' : 'bg-brand-orange'
-                }`}>
-                  {lightboxItem.category}
-                </span>
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                {/* Image Col */}
+                <div className="md:col-span-6 relative bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-3 sm:p-4">
+                  <img
+                    src={lightboxItem.image}
+                    alt={lightboxItem.title}
+                    className="max-h-[45vh] md:max-h-[75vh] w-full object-contain rounded-xl"
+                  />
+                  <span className={`absolute top-4 left-4 text-xs font-extrabold uppercase tracking-widest px-3 py-1 text-white rounded-md ${
+                    lightboxItem.category === 'Siswa' ? 'bg-brand-primary' : lightboxItem.category === 'Guru' ? 'bg-emerald-500' : 'bg-brand-orange'
+                  }`}>
+                    {lightboxItem.category}
+                  </span>
+                </div>
+
+                {/* Data Content Col */}
+                <div className="md:col-span-6 p-5 sm:p-8 space-y-4 flex flex-col justify-center min-w-0">
+                  <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    <Calendar className="h-4 w-4 shrink-0" />
+                    <span>{lightboxItem.date}</span>
+                  </div>
+
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-slate-800 dark:text-white leading-tight">
+                    {lightboxItem.title}
+                  </h3>
+
+                  <div className="inline-flex items-start space-x-1.5 text-sm font-bold text-brand-orange bg-brand-orange/10 px-3 py-1.5 rounded-lg w-fit max-w-full">
+                    <Trophy className="h-4.5 w-4.5 shrink-0 mt-0.5" />
+                    <span className="break-words leading-snug">{lightboxItem.achievement}</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h4 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Deskripsi Prestasi:</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
+                      {lightboxItem.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                      onClick={() => setLightboxItem(null)}
+                      className="px-6 py-2.5 bg-brand-orange text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all shadow-md hover:bg-brand-orange/90 w-full cursor-pointer"
+                    >
+                      {lang === 'id' ? 'Selesai' : 'Close'}
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              {/* Data Content Col */}
-              <div className="md:col-span-6 p-5 sm:p-8 space-y-4 flex flex-col justify-center min-w-0">
-                <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  <Calendar className="h-4 w-4 shrink-0" />
-                  <span>{lightboxItem.date}</span>
-                </div>
-
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-slate-800 dark:text-white leading-tight">
-                  {lightboxItem.title}
-                </h3>
-
-                <div className="inline-flex items-start space-x-1.5 text-sm font-bold text-brand-orange bg-brand-orange/10 px-3 py-1.5 rounded-lg w-fit max-w-full">
-                  <Trophy className="h-4.5 w-4.5 shrink-0 mt-0.5" />
-                  <span className="break-words leading-snug">{lightboxItem.achievement}</span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <h4 className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Deskripsi Prestasi:</h4>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
-                    {lightboxItem.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <button
-                    onClick={() => setLightboxItem(null)}
-                    className="px-6 py-2.5 bg-brand-orange text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all shadow-md hover:bg-brand-orange/90 w-full"
-                  >
-                    {lang === 'id' ? 'Selesai' : 'Close'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

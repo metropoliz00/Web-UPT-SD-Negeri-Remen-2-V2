@@ -4,6 +4,7 @@ import { useCMS } from '../context/CMSContext';
 import { ZoomIn, Eye, Download, AlertCircle, FileImage } from 'lucide-react';
 import { SchoolContent } from '../types';
 import PageWithSidebar from '../components/PageWithSidebar';
+import { Reveal, EASE_OUT_EXPO } from '../components/MotionPrimitives';
 
 interface StrukturProps {
   content?: SchoolContent;
@@ -22,30 +23,33 @@ export default function StrukturOrganisasi({ lang = 'id' }: StrukturProps) {
   const titleText = activeStructure === 'sekolah' ? 'Struktur Organisasi Sekolah' : 'Struktur Komite Sekolah';
 
   return (
-    <div id="halaman-struktur-organisasi" className="pt-20 pb-8 min-h-screen bg-brand-bg dark:bg-slate-950">
+    <motion.div
+      id="halaman-struktur-organisasi"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.58, ease: EASE_OUT_EXPO }}
+      className="pt-20 pb-8 min-h-screen bg-brand-bg dark:bg-slate-950"
+    >
       {/* Cover / Hero Banner Section - super compact */}
       <div className="relative bg-gradient-to-r from-brand-navy to-slate-900 text-white overflow-hidden py-7 mb-2 rounded-b-[2rem] shadow-lg">
         {/* Floating circles decorative backdrop */}
         <div className="absolute top-0 right-0 -mr-20 -mt-20 w-40 h-40 bg-brand-primary/10 rounded-full blur-2xl"></div>
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-40 h-40 bg-brand-orange/10 rounded-full blur-2xl"></div>
         
-        <div className="relative z-10 site-container flex flex-col items-center text-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold tracking-widest uppercase"
-          >
+        <Reveal immediate className="relative z-10 site-container flex flex-col items-center text-center">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold tracking-widest uppercase">
             STRUKTUR ORGANISASI
-          </motion.h1>
+          </h1>
           <p className="text-base sm:text-xl font-bold text-brand-orange mt-1.5 max-w-xl uppercase tracking-wider">
             UPT SD Negeri Remen 2
           </p>
-        </div>
+        </Reveal>
       </div>
 
       <PageWithSidebar lang={lang}>
         {/* Structure Switcher */}
-        <div className="flex justify-center mb-8">
+        <Reveal immediate delay={0.14} className="flex justify-center mb-8">
           <div className="inline-flex flex-wrap justify-center gap-1 p-1 bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-slate-100 dark:border-slate-800">
             <button
               onClick={() => setActiveStructure('sekolah')}
@@ -68,11 +72,14 @@ export default function StrukturOrganisasi({ lang = 'id' }: StrukturProps) {
               Struktur Komite
             </button>
           </div>
-        </div>
+        </Reveal>
 
         {/* Image Display Card */}
         <motion.div
-          layoutId="structure-image-card"
+          key={activeStructure}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
           className="w-full border border-slate-200/80 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xl overflow-hidden relative group p-5 sm:p-6 lg:p-8"
         >
           <div className="flex flex-col items-center">
@@ -180,6 +187,6 @@ export default function StrukturOrganisasi({ lang = 'id' }: StrukturProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

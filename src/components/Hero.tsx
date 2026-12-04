@@ -9,6 +9,7 @@ import { RollingCounter } from './RollingCounter';
 import ClockWidget from './ClockWidget';
 import WeatherWidget from './WeatherWidget';
 import { getValidRegistrationLink } from '../utils/spmbLink';
+import { Reveal, StaggerGroup, StaggerItem, EASE_OUT_EXPO } from './MotionPrimitives';
 
 export function formatIndonesianDate(dateStr: string): string {
   if (!dateStr) return '';
@@ -145,6 +146,7 @@ export default function Hero({
   return (
     <section id="beranda" className="relative min-h-[calc(100vh-1rem)] flex flex-col justify-between pt-[4.5rem] sm:pt-20 overflow-hidden">
       {/* Top Announcement Marquee Bar */}
+      <Reveal direction="down" distance={14} duration={0.68} immediate>
       <div className="w-full bg-white/40 dark:bg-slate-950/40 border-b border-white/30 dark:border-brand-primary/10 text-brand-navy dark:text-white py-2 z-30 shadow-sm relative backdrop-blur-md">
         <div className="site-container flex items-center overflow-hidden">
           <div className="flex-shrink-0 bg-gradient-to-r from-brand-primary to-brand-primary/80 text-white text-[11px] font-bold uppercase px-2.5 py-1 rounded-md tracking-wider mr-3 shadow-sm flex items-center whitespace-nowrap">
@@ -163,6 +165,7 @@ export default function Hero({
           </div>
         </div>
       </div>
+      </Reveal>
 
       {/* Background Image Slider */}
       <div className="absolute inset-0 z-0">
@@ -185,10 +188,10 @@ export default function Hero({
       <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-brand-orange/15 rounded-full blur-3xl animate-float-medium z-10 pointer-events-none" />
 
       {/* Top right widgets aligned cleanly with wide container */}
-      <div className="relative z-30 site-container pt-3 flex flex-wrap justify-between sm:justify-end items-center gap-2">
+      <Reveal direction="down" distance={12} delay={0.14} duration={0.72} immediate className="relative z-30 site-container pt-3 flex flex-wrap justify-between sm:justify-end items-center gap-2">
         <WeatherWidget lang={lang} />
         <ClockWidget />
-      </div>
+      </Reveal>
 
       {/* Hero Core Content */}
       <div className="relative z-20 site-container flex-grow flex items-center pt-4 pb-10 lg:py-10">
@@ -196,6 +199,7 @@ export default function Hero({
           {/* Text Content */}
           <div className="lg:col-span-7 space-y-5 md:space-y-6 min-w-0">
             {/* Welcome Greeting Banner */}
+            <Reveal direction="left" distance={20} delay={0.14} duration={0.82} immediate>
             <div className="space-y-1 sm:space-y-1.5 border-l-4 sm:border-l-[5px] border-brand-primary pl-4 sm:pl-5 py-1">
               <span className="block text-base sm:text-xl md:text-2xl xl:text-[1.65rem] font-display font-extrabold text-brand-primary tracking-wider uppercase leading-snug">
                 {lang === 'id' ? 'Selamat Datang' : 'Welcome To'}
@@ -213,12 +217,14 @@ export default function Hero({
                 ) : 'At UPT SD Negeri Remen 2'}
               </h2>
             </div>
+            </Reveal>
 
             {/* Core Stats Counter Section */}
-            <div className="relative z-30 w-full">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md shadow-lg rounded-2xl p-3.5 sm:p-4 border border-white/60 dark:border-white/10">
+            <Reveal direction="scale" delay={0.26} duration={0.82} immediate className="relative z-30 w-full">
+              <StaggerGroup immediate delayChildren={0.28} stagger={0.11} className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md shadow-lg rounded-2xl p-3.5 sm:p-4 border border-white/60 dark:border-white/10">
                 {stats.map((stat, idx) => (
-                  <div key={stat.id} className="text-center space-y-1 relative group px-1 sm:px-2 flex flex-col items-center justify-center min-w-0">
+                  <StaggerItem key={stat.id} distance={12}>
+                  <div className="text-center space-y-1 relative group px-1 sm:px-2 flex flex-col items-center justify-center min-w-0">
                     {idx > 0 && (
                       <div className="hidden sm:block absolute left-0 top-1/2 -translate-y-1/2 w-px h-8 bg-slate-200 dark:bg-slate-800" />
                     )}
@@ -233,18 +239,21 @@ export default function Hero({
                       {stat.label}
                     </div>
                   </div>
+                  </StaggerItem>
                 ))}
-              </div>
-            </div>
+              </StaggerGroup>
+            </Reveal>
 
+            <Reveal direction="up" distance={16} delay={0.36} duration={0.76} immediate>
             <div className="inline-flex items-center space-x-2 bg-brand-light/50 dark:bg-brand-primary/15 border border-brand-primary/30 rounded-full px-3.5 py-1 backdrop-blur-sm">
               <span className="flex h-2 w-2 rounded-full bg-brand-primary animate-ping" />
               <span className="text-xs font-bold text-brand-navy dark:text-brand-light tracking-wider uppercase">
                 {lang === 'id' ? 'Sekolah Ramah' : 'Sekolah Ramah'}
               </span>
             </div>
+            </Reveal>
 
-            <div className="space-y-3">
+            <Reveal direction="up" distance={18} delay={0.44} duration={0.82} immediate className="space-y-3">
               <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-brand-orange">{heroTitle}</h2>
               <h1 className={`font-display font-extrabold text-[1.35rem] sm:text-2xl md:text-3xl xl:text-[2.35rem] tracking-tight leading-[1.2] sm:leading-[1.15] text-glow min-h-[3.6em] sm:min-h-[2.4em] break-words ${phraseIdx === 1 ? 'text-brand-primary' : 'text-brand-navy dark:text-white'}`}>
                 {typedText}
@@ -253,10 +262,10 @@ export default function Hero({
               <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-300 font-normal max-w-2xl leading-relaxed">
                 {lang === 'id' ? heroSubtitle : "Integrating global technology curriculum, outstanding character, Adiwiyata environment, and deep local heritage."}
               </p>
-            </div>
+            </Reveal>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1">
+            <Reveal direction="up" distance={16} delay={0.54} duration={0.78} immediate className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1">
               {spmbRegistrationLink && !spmbRegistrationLink.startsWith('/') ? (
                 <a
                   href={spmbRegistrationLink}
@@ -286,15 +295,15 @@ export default function Hero({
                 </div>
                 <span>{lang === 'id' ? 'Virtual Tour 360°' : '360° Virtual Tour'}</span>
               </button>
-            </div>
+            </Reveal>
           </div>
 
           {/* Interactive Live Info Dashboard Card (Bento element) */}
           <div className="lg:col-span-5 w-full min-w-0">
             <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
+              initial={{ opacity: 0, y: 24, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.9, delay: 0.28, ease: EASE_OUT_EXPO }}
               className="rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xl relative border border-white/60 dark:border-white/10 bg-white/85 dark:bg-slate-950/55 text-slate-800 dark:text-white overflow-hidden backdrop-blur-md"
             >
               {/* Card top banner */}
@@ -311,7 +320,7 @@ export default function Hero({
               </h3>
 
               {/* Agenda Mini Schedule */}
-              <div className="space-y-3">
+              <StaggerGroup immediate delayChildren={0.42} stagger={0.12} className="space-y-3">
                 {content && content.agenda && content.agenda.length > 0 ? (
                   content.agenda.map((item, idx) => {
                     // Dynamic colorful styles for the agenda date badge
@@ -335,8 +344,8 @@ export default function Hero({
                     };
 
                     return (
+                      <StaggerItem key={item.id || idx} distance={14}>
                       <div 
-                        key={item.id || idx} 
                         className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3 p-3.5 rounded-xl bg-slate-50/90 dark:bg-white/5 border border-slate-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-all duration-300"
                       >
                         <div className="flex-shrink-0">
@@ -349,12 +358,13 @@ export default function Hero({
                           <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-300 mt-1 break-words leading-relaxed">{item.description}</p>
                         </div>
                       </div>
+                      </StaggerItem>
                     );
                   })
                 ) : (
                   <p className="text-xs text-slate-400 italic text-center py-4">Belum ada agenda pekan ini</p>
                 )}
-              </div>
+              </StaggerGroup>
             </motion.div>
           </div>
         </div>

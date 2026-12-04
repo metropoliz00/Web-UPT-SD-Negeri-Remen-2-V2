@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Play, Tv, Video, Sparkles, MonitorPlay } from 'lucide-react';
 import { useCMS } from '../context/CMSContext';
 import { VideoItem } from '../types';
+import { Reveal } from './MotionPrimitives';
 
 interface VideoSekolahProps {
   lang: 'id' | 'en';
@@ -30,7 +31,7 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
       <div className="site-container">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10 lg:mb-12 space-y-3">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-brand-primary bg-brand-primary/10 px-3 py-1 rounded-full">
             {lang === 'id' ? 'Video Hub' : 'Video Channel'}
           </span>
@@ -44,7 +45,7 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
               : 'Witness through audio-visual our digital programs, project exhibitions, and student achievements.'
             }
           </p>
-        </div>
+        </Reveal>
 
         {videosList.length === 0 ? (
           <div className="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -58,7 +59,7 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
             {/* Main Central Embed Video Player */}
-            <div className="lg:col-span-8 space-y-4">
+            <Reveal direction="left" distance={22} className="lg:col-span-8 space-y-4">
               {activeVideo && (
                 <>
                   <div className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl bg-black border border-slate-200 dark:border-slate-800">
@@ -88,10 +89,10 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
                   </div>
                 </>
               )}
-            </div>
+            </Reveal>
 
             {/* Sidebar Clickable Video Thumbnails */}
-            <div className="lg:col-span-4 space-y-4">
+            <Reveal direction="right" distance={22} delay={0.08} className="lg:col-span-4 space-y-4">
               <h3 className="font-display font-bold text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center space-x-2">
                 <MonitorPlay className="h-4 w-4 text-brand-primary" />
                 <span>{lang === 'id' ? 'Daftar Putar Video' : 'Video Playlist'}</span>
@@ -142,7 +143,7 @@ export default function VideoSekolah({ lang }: VideoSekolahProps) {
                   );
                 })}
               </div>
-            </div>
+            </Reveal>
           </div>
         )}
       </div>
