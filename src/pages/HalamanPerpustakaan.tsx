@@ -6,6 +6,8 @@ import * as Icons from 'lucide-react';
 import DocumentTable from '../components/DocumentTable';
 import NumberCounter from '../components/NumberCounter';
 import PageWithSidebar from '../components/PageWithSidebar';
+import DigitalBookshelf from '../components/DigitalBookshelf';
+import { defaultDigitalBooks } from '../data/defaultBooks';
 
 interface PerpustakaanProps {
   content: SchoolContent;
@@ -18,8 +20,8 @@ const getIcon = (name: string) => {
 };
 
 export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps) {
-  const library = content.perpustakaan || {
-    deskripsi: "Perpustakaan 'Widya Pustaka' UPT SD Negeri Remen 2 adalah pusat literasi dan sumber belajar modern yang nyaman bagi seluruh peserta didik. Dengan koleksi lebih dari 2.500 buku cetak, ensiklopedia, dan ribuan akses e-book digital, kami berkomitmen menumbuhkan minat baca anak sejak usia dini dalam mendukung gerakan literasi nasional.",
+  const rawLibrary = content.perpustakaan || {
+    deskripsi: "Perpustakaan 'Remda Pustaka' UPT SD Negeri Remen 2 adalah pusat literasi dan sumber belajar modern yang nyaman bagi seluruh peserta didik. Dengan koleksi lebih dari 2.500 buku cetak, ensiklopedia, dan ribuan akses e-book digital, kami berkomitmen menumbuhkan minat baca anak sejak usia dini dalam mendukung gerakan literasi nasional.",
     foto: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&q=80&w=1200",
     stats: [
       { label: "Total Koleksi Buku", value: "2.500+" },
@@ -40,6 +42,21 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
     ]
   };
 
+  const library = {
+    ...rawLibrary,
+    deskripsi: (rawLibrary.deskripsi || '').replace(/Widya Pustaka/gi, 'Remda Pustaka'),
+  };
+
+  const libraryDocuments = (content.perpustakaan?.dokumen || []).map((doc) => ({
+    ...doc,
+    title: doc.title.replace(/Widya Pustaka/gi, 'Remda Pustaka'),
+  }));
+
+  const booksCollection =
+    content.perpustakaan?.koleksiBuku && content.perpustakaan.koleksiBuku.length > 0
+      ? content.perpustakaan.koleksiBuku
+      : defaultDigitalBooks;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -58,7 +75,7 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
             {lang === 'id' ? 'Fasilitas Literasi' : 'Literacy Facilities'}
           </span>
           <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-brand-navy dark:text-white tracking-tight uppercase leading-tight mb-3">
-            {lang === 'id' ? 'Perpustakaan Widya Pustaka' : 'Widya Pustaka Library'}
+            {lang === 'id' ? 'Perpustakaan Remda Pustaka' : 'Remda Pustaka Library'}
           </h1>
           <p className="max-w-2xl mx-auto text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed">
             {lang === 'id' 
@@ -85,7 +102,7 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-6">
               <div>
                 <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-950 dark:text-white mb-3">
-                  {lang === 'id' ? 'Tentang Widya Pustaka' : 'About Widya Pustaka'}
+                  {lang === 'id' ? 'Tentang Remda Pustaka' : 'About Remda Pustaka'}
                 </h3>
                 <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                   {library.deskripsi}
@@ -106,6 +123,9 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
             </div>
           </div>
         </div>
+
+        {/* Digital Bookshelf Section (Rak Buku & Flipbook Reader) */}
+        <DigitalBookshelf books={booksCollection} lang={lang} />
 
         {/* Perpustakaan Structure Section */}
         <div className="mb-14">
@@ -176,7 +196,7 @@ export default function HalamanPerpustakaan({ content, lang }: PerpustakaanProps
           </div>
         </div>
 
-        <DocumentTable dokumen={content.perpustakaan?.dokumen} title={lang === 'id' ? 'Dokumen Perpustakaan' : 'Library Documents'} />
+        <DocumentTable dokumen={libraryDocuments} title={lang === 'id' ? 'Dokumen Perpustakaan' : 'Library Documents'} />
         </div>
       </PageWithSidebar>
     </motion.div>

@@ -5,7 +5,7 @@ import {
   X, Save, Trash, Plus, ImageIcon, Award, BookOpen, Users, HelpCircle, FileText, Settings, GraduationCap, ChevronRight, LayoutGrid, Share2, Play, MonitorPlay
 } from 'lucide-react';
 import * as Icons from 'lucide-react';
-import { KeunggulanItem, ProgramItem, PrestasiItem, GuruItem, GaleriItem, EkstrakurikulerItem, FAQItem, BeritaItem, TestimoniItem, SchoolContent } from '../types';
+import { KeunggulanItem, ProgramItem, PrestasiItem, GuruItem, GaleriItem, EkstrakurikulerItem, FAQItem, BeritaItem, TestimoniItem, SchoolContent, DigitalBookItem } from '../types';
 
 export default function IntegratedCMSModal() {
   const { 
@@ -51,7 +51,7 @@ export default function IntegratedCMSModal() {
   const getSectionTitle = () => {
     switch(activeSection) {
       case 'hero': return 'Edit Banner Hero & Identitas';
-      case 'agenda': return 'Edit Agenda & Kegiatan Pekan Ini';
+      case 'agenda': return 'Kelola Kalender Pendidikan & Agenda Sekolah';
       case 'profil': return 'Edit Profil & Visi Misi';
       case 'perpustakaan': return 'Kelola Perpustakaan Sekolah';
       case 'uks': return 'Kelola UKS (Unit Kesehatan Sekolah)';
@@ -210,6 +210,99 @@ export default function IntegratedCMSModal() {
                         onChange={e => updateContentListItem('dokumen', item.id, 'url', e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all"
                         placeholder="Contoh: https://drive.google.com/..."
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SECTION: UNDUHAN */}
+          {activeSection === 'unduhan' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <span className="text-xs text-slate-600 font-bold">Total Berkas Unduhan: {content.unduhan ? content.unduhan.length : 0}</span>
+                <button
+                  onClick={() => addContentListItem('unduhan', {
+                    id: 'dl_' + Date.now(),
+                    title: 'File Unduhan Baru',
+                    category: 'Akademik',
+                    fileType: 'PDF',
+                    fileSize: '1.5 MB',
+                    url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+                    date: new Date().toISOString().split('T')[0]
+                  })}
+                  className="px-3 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-lg hover:bg-brand-primary/90 flex items-center space-x-1 cursor-pointer transition-all shadow-sm shadow-brand-primary/15"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Tambah Unduhan</span>
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {(!content.unduhan || content.unduhan.length === 0) && (
+                  <p className="text-xs text-slate-400 text-center py-6">Belum ada file unduhan.</p>
+                )}
+                {content.unduhan && content.unduhan.map((item) => (
+                  <div key={item.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4 relative group">
+                    <button
+                      onClick={() => deleteContentListItem('unduhan', item.id)}
+                      className="absolute top-4 right-4 p-1.5 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer"
+                      title="Hapus berkas"
+                    >
+                      <Trash className="h-3.5 w-3.5" />
+                    </button>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Judul Berkas</label>
+                      <input
+                        type="text"
+                        value={item.title || ''}
+                        onChange={e => updateContentListItem('unduhan', item.id, 'title', e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-800 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Kategori</label>
+                        <input
+                          type="text"
+                          value={item.category || ''}
+                          onChange={e => updateContentListItem('unduhan', item.id, 'category', e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tipe & Ukuran</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={item.fileType || ''}
+                            onChange={e => updateContentListItem('unduhan', item.id, 'fileType', e.target.value)}
+                            placeholder="PDF"
+                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg font-mono"
+                          />
+                          <input
+                            type="text"
+                            value={item.fileSize || ''}
+                            onChange={e => updateContentListItem('unduhan', item.id, 'fileSize', e.target.value)}
+                            placeholder="1.5 MB"
+                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg font-mono"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">URL Unduhan Langsung</label>
+                      <input
+                        type="text"
+                        value={item.url || ''}
+                        onChange={e => updateContentListItem('unduhan', item.id, 'url', e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg font-mono text-xs"
+                        placeholder="https://..."
                       />
                     </div>
                   </div>
@@ -381,92 +474,249 @@ export default function IntegratedCMSModal() {
             </div>
           )}
 
-          {/* SECTION: AGENDA */}
+          {/* SECTION: AGENDA, SEB & KALENDER PENDIDIKAN */}
           {activeSection === 'agenda' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-xs text-slate-600 font-bold">Total Agenda: {content.agenda ? content.agenda.length : 0}</span>
-                <button
-                  onClick={() => addContentListItem('agenda', {
-                    id: 'agenda_' + Date.now(),
-                    date: new Date().toISOString().split('T')[0],
-                    title: 'Agenda Baru',
-                    description: 'Penjelasan agenda baru...',
-                    color: 'primary'
+            <div className="space-y-7">
+              {/* 1. Pengaturan Integrasi SEB */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                  Integrasi Hari Libur Resmi & Cuti Bersama
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    { key: 'showLiburNasional', label: 'Libur Nasional' },
+                    { key: 'showCutiBersama', label: 'Cuti Bersama' },
+                    { key: 'showHariBesar', label: 'Hari Besar Nasional' },
+                  ].map((opt) => {
+                    const currentSeb = content.sebSettings || {
+                      showLiburNasional: true,
+                      showCutiBersama: true,
+                      showHariBesar: true,
+                    };
+                    const checked = currentSeb[opt.key as keyof typeof currentSeb] ?? true;
+                    return (
+                      <label
+                        key={opt.key}
+                        className="flex items-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer text-xs font-bold text-slate-700"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) =>
+                            updateContentField('sebSettings', {
+                              ...currentSeb,
+                              [opt.key]: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 rounded accent-brand-primary cursor-pointer"
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    );
                   })}
-                  className="px-3 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-lg hover:bg-brand-primary/90 flex items-center space-x-1 cursor-pointer transition-all shadow-sm shadow-brand-primary/15"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Tambah Agenda</span>
-                </button>
+                </div>
               </div>
 
+              {/* 2. Kalender Pendidikan Sekolah */}
               <div className="space-y-4">
-                {content.agenda && content.agenda.map((item) => (
-                  <div key={item.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4 relative group">
-                    <button
-                      onClick={() => deleteContentListItem('agenda', item.id)}
-                      className="absolute top-4 right-4 p-1.5 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer"
-                      title="Hapus agenda"
-                    >
-                      <Trash className="h-3.5 w-3.5" />
-                    </button>
+                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                  <div>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                      Kalender Pendidikan Sekolah ({(content.kalenderPendidikan || []).length})
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      Jadwal MPLS, STS, SAS, Pembagian Rapor, hingga Libur Semester.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addContentListItem('kalenderPendidikan', {
+                        id: 'kaldik_' + Date.now(),
+                        startDate: new Date().toISOString().split('T')[0],
+                        endDate: new Date().toISOString().split('T')[0],
+                        title: 'Kegiatan Kalender Pendidikan',
+                        category: 'Kegiatan Akademik',
+                        description: 'Detail pelaksanaan kegiatan...',
+                        isHoliday: false,
+                      })
+                    }
+                    className="px-3 py-1.5 bg-brand-navy text-white text-xs font-bold rounded-lg hover:bg-brand-primary hover:text-brand-navy flex items-center space-x-1 cursor-pointer transition-all"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Tambah Kaldik</span>
+                  </button>
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tanggal Agenda</label>
+                <div className="space-y-3">
+                  {(content.kalenderPendidikan || []).map((k) => (
+                    <div key={k.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-3 relative">
+                      <button
+                        type="button"
+                        onClick={() => deleteContentListItem('kalenderPendidikan', k.id)}
+                        className="absolute top-3.5 right-3.5 p-1.5 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer"
+                        title="Hapus kegiatan kaldik"
+                      >
+                        <Trash className="h-3.5 w-3.5" />
+                      </button>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pr-8">
+                        <div className="space-y-1">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Mulai</label>
+                          <input
+                            type="date"
+                            value={k.startDate || ''}
+                            onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'startDate', e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg font-bold"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Selesai</label>
+                          <input
+                            type="date"
+                            value={k.endDate || k.startDate || ''}
+                            onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'endDate', e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg font-bold"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Kategori</label>
+                          <select
+                            value={k.category || 'Kegiatan Akademik'}
+                            onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'category', e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg font-bold"
+                          >
+                            <option value="Kegiatan Akademik">Kegiatan Akademik</option>
+                            <option value="Asesmen / Ujian">Asesmen / Ujian</option>
+                            <option value="Libur Sekolah / Semester">Libur Sekolah / Semester</option>
+                            <option value="Penerimaan Siswa (SPMB)">Penerimaan Siswa (SPMB)</option>
+                            <option value="Peringatan Sekolah">Peringatan Sekolah</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                        <div className="sm:col-span-2 space-y-1">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Judul Kegiatan</label>
+                          <input
+                            type="text"
+                            value={k.title || ''}
+                            onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'title', e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 text-slate-800 rounded-lg font-bold"
+                          />
+                        </div>
+                        <label className="flex items-center gap-2 px-3 py-2 bg-rose-50 border border-rose-200 rounded-lg cursor-pointer mt-4 sm:mt-4">
+                          <input
+                            type="checkbox"
+                            checked={!!k.isHoliday}
+                            onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'isHoliday', e.target.checked)}
+                            className="h-4 w-4 rounded accent-rose-600 cursor-pointer"
+                          />
+                          <span className="text-[11px] font-bold text-rose-700">Libur Sekolah</span>
+                        </label>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Keterangan</label>
                         <input
-                          type="date"
-                          value={item.date || ''}
-                          onChange={e => updateContentListItem('agenda', item.id, 'date', e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
+                          type="text"
+                          value={k.description || ''}
+                          onChange={(e) => updateContentListItem('kalenderPendidikan', k.id, 'description', e.target.value)}
+                          className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg"
+                          placeholder="Detail kegiatan..."
                         />
                       </div>
-                      
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3. Agenda & Kegiatan Pekan Ini */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <span className="text-xs text-slate-600 font-bold">Total Agenda Sekolah: {content.agenda ? content.agenda.length : 0}</span>
+                  <button
+                    onClick={() => addContentListItem('agenda', {
+                      id: 'agenda_' + Date.now(),
+                      date: new Date().toISOString().split('T')[0],
+                      title: 'Agenda Baru',
+                      description: 'Penjelasan agenda baru...',
+                      color: 'primary'
+                    })}
+                    className="px-3 py-1.5 bg-brand-primary text-white text-xs font-bold rounded-lg hover:bg-brand-primary/90 flex items-center space-x-1 cursor-pointer transition-all shadow-sm shadow-brand-primary/15"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Tambah Agenda</span>
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {content.agenda && content.agenda.map((item) => (
+                    <div key={item.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-4 relative group">
+                      <button
+                        onClick={() => deleteContentListItem('agenda', item.id)}
+                        className="absolute top-4 right-4 p-1.5 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer"
+                        title="Hapus agenda"
+                      >
+                        <Trash className="h-3.5 w-3.5" />
+                      </button>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Tanggal Agenda</label>
+                          <input
+                            type="date"
+                            value={item.date || ''}
+                            onChange={e => updateContentListItem('agenda', item.id, 'date', e.target.value)}
+                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
+                          />
+                        </div>
+                        
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Warna Badge</label>
+                          <select
+                            value={item.color || 'primary'}
+                            onChange={e => updateContentListItem('agenda', item.id, 'color', e.target.value)}
+                            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
+                          >
+                            <option value="primary">Indigo/Biru (Utama)</option>
+                            <option value="orange">Oranye (Penting)</option>
+                            <option value="light">Biru Muda (Kasual)</option>
+                            <option value="green">Hijau (Sukses/Selesai)</option>
+                            <option value="purple">Ungu (Spesial/Akademik)</option>
+                            <option value="rose">Merah Muda (Perayaan/Event)</option>
+                          </select>
+                        </div>
+                      </div>
+
                       <div className="space-y-1.5">
-                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Warna Badge</label>
-                        <select
-                          value={item.color || 'primary'}
-                          onChange={e => updateContentListItem('agenda', item.id, 'color', e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-700 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
-                        >
-                          <option value="primary">Indigo/Biru (Utama)</option>
-                          <option value="orange">Oranye (Penting)</option>
-                          <option value="light">Biru Muda (Kasual)</option>
-                          <option value="green">Hijau (Sukses/Selesai)</option>
-                          <option value="purple">Ungu (Spesial/Akademik)</option>
-                          <option value="rose">Merah Muda (Perayaan/Event)</option>
-                        </select>
+                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Nama Agenda / Kegiatan</label>
+                        <input
+                          type="text"
+                          value={item.title || ''}
+                          onChange={e => updateContentListItem('agenda', item.id, 'title', e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-800 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
+                          placeholder="Contoh: Pembagian Rapor Semester"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Deskripsi Singkat</label>
+                        <textarea
+                          value={item.description || ''}
+                          onChange={e => updateContentListItem('agenda', item.id, 'description', e.target.value)}
+                          rows={2}
+                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all"
+                          placeholder="Keterangan waktu, tempat, atau detail kegiatan..."
+                        />
                       </div>
                     </div>
+                  ))}
 
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Nama Agenda / Kegiatan</label>
-                      <input
-                        type="text"
-                        value={item.title || ''}
-                        onChange={e => updateContentListItem('agenda', item.id, 'title', e.target.value)}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-800 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all font-bold"
-                        placeholder="Contoh: Pembagian Rapor Semester"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Deskripsi Singkat</label>
-                      <textarea
-                        value={item.description || ''}
-                        onChange={e => updateContentListItem('agenda', item.id, 'description', e.target.value)}
-                        rows={2}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 text-slate-600 rounded-lg focus:ring-1 focus:ring-brand-primary outline-none transition-all"
-                        placeholder="Keterangan waktu, tempat, atau detail kegiatan..."
-                      />
-                    </div>
-                  </div>
-                ))}
-
-                {(!content.agenda || content.agenda.length === 0) && (
-                  <p className="text-center py-8 text-xs text-slate-400 italic bg-white border border-dashed border-slate-200 rounded-xl">Belum ada agenda pekan ini. Silakan klik "Tambah Agenda" di atas.</p>
-                )}
+                  {(!content.agenda || content.agenda.length === 0) && (
+                    <p className="text-center py-8 text-xs text-slate-400 italic bg-white border border-dashed border-slate-200 rounded-xl">Belum ada agenda pekan ini. Silakan klik "Tambah Agenda" di atas.</p>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -834,6 +1084,117 @@ export default function IntegratedCMSModal() {
                   ))}
                 </div>
               </div>
+
+              {/* Koleksi Rak Buku Digital */}
+              <div className="border-t border-slate-200 pt-5 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Rak Buku Digital (Flipbook)</h4>
+                  <button
+                    onClick={() => {
+                      const newBooks = [...(content.perpustakaan?.koleksiBuku || [])];
+                      const created: DigitalBookItem = {
+                        id: 'buku_remda_' + Date.now(),
+                        title: 'Buku Digital Baru',
+                        author: 'Tim Literasi Remda Pustaka',
+                        publisher: 'Remda Pustaka Press',
+                        year: '2026',
+                        category: 'Literasi Umum',
+                        gradeLevel: 'Kelas 1 - 6',
+                        pagesCount: 2,
+                        isbn: '978-602-2050-00-0',
+                        accentColor: 'navy',
+                        synopsis: 'Ringkasan singkat isi buku digital.',
+                        pages: [
+                          { title: 'Bab 1', content: 'Isi halaman pertama...' },
+                          { title: 'Bab 2', content: 'Isi halaman kedua...' },
+                        ],
+                      };
+                      newBooks.push(created);
+                      updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: newBooks });
+                    }}
+                    className="px-2.5 py-1 bg-brand-primary/10 text-brand-primary rounded-lg text-[10px] font-black uppercase flex items-center space-x-1 cursor-pointer hover:bg-brand-primary/20 transition-all"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>Tambah Buku</span>
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {(content.perpustakaan?.koleksiBuku || []).map((book, bIdx) => (
+                    <div key={book.id} className="p-4 bg-white border border-slate-200 rounded-2xl space-y-3 relative">
+                      <button
+                        onClick={() => {
+                          const newBooks = (content.perpustakaan?.koleksiBuku || []).filter(item => item.id !== book.id);
+                          updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: newBooks });
+                        }}
+                        className="absolute top-4 right-4 p-1 bg-red-50 text-red-500 rounded hover:bg-red-100 cursor-pointer"
+                        title="Hapus buku"
+                      >
+                        <Trash className="h-3 w-3" />
+                      </button>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-6">
+                        <input
+                          type="text"
+                          value={book.title || ''}
+                          onChange={e => {
+                            const next = [...(content.perpustakaan?.koleksiBuku || [])];
+                            next[bIdx] = { ...next[bIdx], title: e.target.value };
+                            updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: next });
+                          }}
+                          placeholder="Judul Buku"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg font-bold text-slate-800"
+                        />
+                        <input
+                          type="text"
+                          value={book.author || ''}
+                          onChange={e => {
+                            const next = [...(content.perpustakaan?.koleksiBuku || [])];
+                            next[bIdx] = { ...next[bIdx], author: e.target.value };
+                            updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: next });
+                          }}
+                          placeholder="Penulis"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700"
+                        />
+                        <input
+                          type="text"
+                          value={book.category || ''}
+                          onChange={e => {
+                            const next = [...(content.perpustakaan?.koleksiBuku || [])];
+                            next[bIdx] = { ...next[bIdx], category: e.target.value };
+                            updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: next });
+                          }}
+                          placeholder="Kategori"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700"
+                        />
+                        <input
+                          type="text"
+                          value={book.gradeLevel || ''}
+                          onChange={e => {
+                            const next = [...(content.perpustakaan?.koleksiBuku || [])];
+                            next[bIdx] = { ...next[bIdx], gradeLevel: e.target.value };
+                            updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: next });
+                          }}
+                          placeholder="Kelas Sasaran"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700"
+                        />
+                      </div>
+
+                      <textarea
+                        value={book.synopsis || ''}
+                        onChange={e => {
+                          const next = [...(content.perpustakaan?.koleksiBuku || [])];
+                          next[bIdx] = { ...next[bIdx], synopsis: e.target.value };
+                          updateContentField('perpustakaan', { ...content.perpustakaan, koleksiBuku: next });
+                        }}
+                        rows={2}
+                        placeholder="Sinopsis singkat..."
+                        className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
@@ -1104,6 +1465,189 @@ export default function IntegratedCMSModal() {
                           placeholder="Contoh: https://drive.google.com/..."
                         />
                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SECTION: KOMITE */}
+          {activeSection === 'komite' && (
+            <div className="space-y-6 font-sans text-left">
+              <div className="space-y-1.5">
+                <label className="text-xs text-slate-500 font-bold block">Deskripsi Komite Sekolah</label>
+                <textarea
+                  value={content.komite?.deskripsi || ''}
+                  onChange={e => updateContentField('komite', { ...content.komite, deskripsi: e.target.value })}
+                  rows={4}
+                  className="w-full px-4 py-3 text-sm bg-white border border-slate-200 text-slate-800 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ImageUpload
+                  value={content.komite?.foto || ''}
+                  onChange={val => updateContentField('komite', { ...content.komite, foto: val })}
+                  label="Foto Komite Sekolah"
+                />
+                <ImageUpload
+                  value={content.strukturKomiteImageUrl || ''}
+                  onChange={val => updateContentField('strukturKomiteImageUrl', val)}
+                  label="Gambar Bagan Struktur Komite"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs text-slate-500 font-bold block">Periode Kepengurusan</label>
+                <input
+                  type="text"
+                  value={content.komite?.periode || ''}
+                  onChange={e => updateContentField('komite', { ...content.komite, periode: e.target.value })}
+                  className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 text-slate-800 rounded-xl font-bold"
+                  placeholder="Masa Bakti 2024 - 2027"
+                />
+              </div>
+
+              {/* Susunan Pengurus Komite */}
+              <div className="border-t border-slate-200 pt-5 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Susunan Pengurus Komite</h4>
+                  <button
+                    onClick={() => {
+                      const next = [...(content.strukturKomite || [])];
+                      next.push({
+                        id: 'sk_' + Date.now(),
+                        name: 'Nama Pengurus Baru',
+                        nip: '-',
+                        role: 'Anggota',
+                        tugasMengajar: '-',
+                        tugasTambahan: 'Perwakilan Wali Murid',
+                        photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300',
+                        order: next.length + 1
+                      });
+                      updateContentField('strukturKomite', next);
+                    }}
+                    className="px-2.5 py-1 bg-brand-primary/10 text-brand-primary rounded-lg text-[10px] font-black uppercase flex items-center space-x-1 cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>Tambah Pengurus</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(content.strukturKomite || []).map((member, idx) => (
+                    <div key={member.id} className="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2.5 relative">
+                      <button
+                        onClick={() => {
+                          const filtered = (content.strukturKomite || []).filter(item => item.id !== member.id);
+                          updateContentField('strukturKomite', filtered);
+                        }}
+                        className="absolute top-3.5 right-3.5 p-1 bg-red-50 text-red-500 rounded hover:bg-red-100 cursor-pointer"
+                      >
+                        <Trash className="h-3 w-3" />
+                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-6">
+                        <input
+                          type="text"
+                          value={member.name || ''}
+                          onChange={e => {
+                            const next = [...(content.strukturKomite || [])];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            updateContentField('strukturKomite', next);
+                          }}
+                          placeholder="Nama Pengurus"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg font-bold"
+                        />
+                        <input
+                          type="text"
+                          value={member.role || ''}
+                          onChange={e => {
+                            const next = [...(content.strukturKomite || [])];
+                            next[idx] = { ...next[idx], role: e.target.value };
+                            updateContentField('strukturKomite', next);
+                          }}
+                          placeholder="Jabatan Komite"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-brand-orange font-bold"
+                        />
+                        <input
+                          type="text"
+                          value={member.tugasTambahan || ''}
+                          onChange={e => {
+                            const next = [...(content.strukturKomite || [])];
+                            next[idx] = { ...next[idx], tugasTambahan: e.target.value };
+                            updateContentField('strukturKomite', next);
+                          }}
+                          placeholder="Bidang / Keterangan"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                        />
+                        <input
+                          type="text"
+                          value={member.photo || ''}
+                          onChange={e => {
+                            const next = [...(content.strukturKomite || [])];
+                            next[idx] = { ...next[idx], photo: e.target.value };
+                            updateContentField('strukturKomite', next);
+                          }}
+                          placeholder="URL Foto"
+                          className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Dokumen Komite */}
+              <div className="border-t border-slate-200 pt-5 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Dokumen Komite Sekolah</h4>
+                  <button
+                    onClick={() => {
+                      const newDocs = [...(content.komite?.dokumen || [])];
+                      newDocs.push({ id: 'doc_kom_' + Date.now(), title: 'Dokumen Baru', url: '#' });
+                      updateContentField('komite', { ...content.komite, dokumen: newDocs });
+                    }}
+                    className="px-2.5 py-1 bg-brand-orange/10 text-brand-orange rounded-lg text-[10px] font-black uppercase flex items-center space-x-1 cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>Tambah Dokumen</span>
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {(content.komite?.dokumen || []).map((doc, idx) => (
+                    <div key={doc.id} className="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2 relative">
+                      <button
+                        onClick={() => {
+                          const newDocs = (content.komite?.dokumen || []).filter(item => item.id !== doc.id);
+                          updateContentField('komite', { ...content.komite, dokumen: newDocs });
+                        }}
+                        className="absolute top-3.5 right-3.5 p-1 bg-red-50 text-red-500 rounded hover:bg-red-100 cursor-pointer"
+                      >
+                        <Trash className="h-3 w-3" />
+                      </button>
+                      <input
+                        type="text"
+                        value={doc.title || ''}
+                        onChange={e => {
+                          const newDocs = [...(content.komite?.dokumen || [])];
+                          newDocs[idx] = { ...newDocs[idx], title: e.target.value };
+                          updateContentField('komite', { ...content.komite, dokumen: newDocs });
+                        }}
+                        placeholder="Judul Dokumen"
+                        className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg font-bold pr-8"
+                      />
+                      <input
+                        type="text"
+                        value={doc.url || ''}
+                        onChange={e => {
+                          const newDocs = [...(content.komite?.dokumen || [])];
+                          newDocs[idx] = { ...newDocs[idx], url: e.target.value };
+                          updateContentField('komite', { ...content.komite, dokumen: newDocs });
+                        }}
+                        placeholder="URL Dokumen"
+                        className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg"
+                      />
                     </div>
                   ))}
                 </div>

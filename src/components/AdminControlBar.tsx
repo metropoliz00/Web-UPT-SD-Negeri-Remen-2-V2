@@ -73,10 +73,10 @@ export default function AdminControlBar() {
 
         {/* Supabase Status Indicator */}
         <div 
-          className={`hidden lg:flex items-center space-x-2 px-3 py-1.5 rounded-full border text-[10px] font-bold shadow-sm transition-all ${
+          className={`hidden lg:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-full border text-[10px] font-bold shadow-sm transition-all cursor-help ${
             isSupabaseConfigured 
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-              : 'bg-amber-50 text-amber-700 border-amber-200 cursor-help'
+              : 'bg-amber-50 text-amber-700 border-amber-200'
           }`}
           title={
             isSupabaseConfigured 
@@ -89,7 +89,6 @@ export default function AdminControlBar() {
             <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isSupabaseConfigured ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
             <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
           </span>
-          <span>{isSupabaseConfigured ? 'Database Terhubung' : 'Database Lokal'}</span>
         </div>
       </div>
 
@@ -121,12 +120,14 @@ export default function AdminControlBar() {
             <option value="sarana">Sarana & Prasarana</option>
             <option value="perpustakaan">Perpustakaan</option>
             <option value="uks">UKS</option>
+            <option value="komite">Komite Sekolah</option>
             <option value="ekskul">Ekstrakurikuler</option>
             <option value="ppdb">Pendaftaran SPMB</option>
             <option value="faq">Kolom FAQ</option>
             <option value="berita">Berita Sekolah</option>
             <option value="testimoni">Testimoni</option>
-            <option value="dokumen">Dokumentasi</option>
+            <option value="dokumen">Dokumen</option>
+            <option value="unduhan">Manajemen Unduhan</option>
             <option value="contact">Kontak & Medsos</option>
           </select>
         </div>

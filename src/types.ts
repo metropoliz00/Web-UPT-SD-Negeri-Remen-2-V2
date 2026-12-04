@@ -4,6 +4,16 @@ export interface Dokumen {
   url: string;
 }
 
+export interface UnduhanItem {
+  id: string;
+  title: string;
+  category?: string;
+  fileSize?: string;
+  fileType?: string;
+  url: string;
+  date?: string;
+}
+
 export interface StatItem {
   id: string;
   label: string;
@@ -119,6 +129,27 @@ export interface AgendaItem {
   color?: string; // 'primary' | 'orange' | 'green' etc.
 }
 
+export interface KalenderPendidikanItem {
+  id: string;
+  startDate: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD (optional multi-day range)
+  title: string;
+  category:
+    | 'Kegiatan Akademik'
+    | 'Asesmen / Ujian'
+    | 'Libur Sekolah / Semester'
+    | 'Penerimaan Siswa (SPMB)'
+    | 'Peringatan Sekolah';
+  description?: string;
+  isHoliday?: boolean;
+}
+
+export interface SEBCalendarSettings {
+  showLiburNasional: boolean;
+  showCutiBersama: boolean;
+  showHariBesar: boolean;
+}
+
 export interface ContactInfo {
   alamat: string;
   telepon: string;
@@ -143,7 +174,40 @@ export interface VideoItem {
   thumbnail: string;
 }
 
+export interface DigitalBookPage {
+  title?: string;
+  content: string;
+  imageUrl?: string;
+}
+
+export interface DigitalBookItem {
+  id: string;
+  title: string;
+  author: string;
+  publisher?: string;
+  year?: string;
+  category: string;
+  gradeLevel?: string;
+  pagesCount?: number;
+  isbn?: string;
+  synopsis: string;
+  coverUrl?: string;
+  accentColor?: 'navy' | 'orange' | 'emerald' | 'sky' | 'amber' | 'rose';
+  pdfUrl?: string;
+  pages: DigitalBookPage[];
+}
+
 export interface PerpustakaanConfig {
+  deskripsi: string;
+  foto: string;
+  stats: { label: string; value: string }[];
+  fasilitas: { id: string; nama: string; deskripsi: string; iconName: string }[];
+  program: { id: string; nama: string; deskripsi: string; jadwal: string }[];
+  dokumen?: Dokumen[];
+  koleksiBuku?: DigitalBookItem[];
+}
+
+export interface UKSConfig {
   deskripsi: string;
   foto: string;
   stats: { label: string; value: string }[];
@@ -152,11 +216,12 @@ export interface PerpustakaanConfig {
   dokumen?: Dokumen[];
 }
 
-export interface UKSConfig {
+export interface KomiteConfig {
   deskripsi: string;
   foto: string;
+  periode?: string;
   stats: { label: string; value: string }[];
-  fasilitas: { id: string; nama: string; deskripsi: string; iconName: string }[];
+  peranFungsi: { id: string; nama: string; deskripsi: string; iconName: string }[];
   program: { id: string; nama: string; deskripsi: string; jadwal: string }[];
   dokumen?: Dokumen[];
 }
@@ -195,6 +260,8 @@ export interface SchoolContent {
   runningText: string;
   runningTextSpeed: number;
   agenda: AgendaItem[];
+  kalenderPendidikan?: KalenderPendidikanItem[];
+  sebSettings?: SEBCalendarSettings;
   popupBannerUrl?: string;
   strukturSekolah: StrukturItem[];
   strukturKomite: StrukturItem[];
@@ -204,9 +271,11 @@ export interface SchoolContent {
   strukturPerpustakaanImageUrl?: string;
   strukturEkskulImageUrl?: string;
   dokumen?: Dokumen[];
+  unduhan?: UnduhanItem[];
   videos?: VideoItem[];
   perpustakaan?: PerpustakaanConfig;
   uks?: UKSConfig;
+  komite?: KomiteConfig;
   isTextToSpeechEnabled?: boolean;
 }
 

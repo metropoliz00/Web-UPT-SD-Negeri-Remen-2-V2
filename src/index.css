@@ -171,4 +171,113 @@
   }
 }
 
+/* 3D Realistic Flipbook Styles */
+.flipbook-stage {
+  perspective: 2400px;
+}
+
+.flipbook-book {
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flipbook-sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 820ms cubic-bezier(0.645, 0.045, 0.355, 1);
+  will-change: transform;
+}
+
+.flipbook-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flipbook-face-back {
+  transform: rotateY(180deg);
+}
+
+.flipbook-paper-left {
+  background: linear-gradient(
+    to right,
+    #f6f0e4 0%,
+    #fcf8ef 8%,
+    #fdfaf3 84%,
+    #ede4d3 97%,
+    #dcd1bd 100%
+  );
+}
+
+.flipbook-paper-right {
+  background: linear-gradient(
+    to left,
+    #f6f0e4 0%,
+    #fcf8ef 8%,
+    #fdfaf3 84%,
+    #ede4d3 97%,
+    #dcd1bd 100%
+  );
+}
+
+.dark .flipbook-paper-left {
+  background: linear-gradient(
+    to right,
+    #182032 0%,
+    #1e293b 8%,
+    #1e293b 86%,
+    #141c2b 97%,
+    #0f172a 100%
+  );
+}
+
+.dark .flipbook-paper-right {
+  background: linear-gradient(
+    to left,
+    #182032 0%,
+    #1e293b 8%,
+    #1e293b 86%,
+    #141c2b 97%,
+    #0f172a 100%
+  );
+}
+
+@keyframes singlePageFlipNext {
+  0% {
+    transform: perspective(1800px) rotateY(32deg) scale(0.98);
+    opacity: 0.45;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes singlePageFlipPrev {
+  0% {
+    transform: perspective(1800px) rotateY(-32deg) scale(0.98);
+    opacity: 0.45;
+  }
+  100% {
+    transform: perspective(1800px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-single-flip-next {
+  transform-origin: left center;
+  animation: singlePageFlipNext 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-single-flip-prev {
+  transform-origin: right center;
+  animation: singlePageFlipPrev 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 

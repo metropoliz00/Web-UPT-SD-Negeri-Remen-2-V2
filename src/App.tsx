@@ -21,6 +21,7 @@ import TTSHandler from './components/TTSHandler';
 import Home from './pages/Home';
 import ProfilSekolah from './pages/ProfilSekolah';
 import StrukturOrganisasi from './pages/StrukturOrganisasi';
+import HalamanKomite from './pages/HalamanKomite';
 import Akademik from './pages/Akademik';
 import Kalender from './pages/Kalender';
 import HalamanGuru from './pages/HalamanGuru';
@@ -37,6 +38,7 @@ import HalamanUKS from './pages/HalamanUKS';
 import HalamanDokumen from './pages/HalamanDokumen';
 import HalamanEkskul from './pages/HalamanEkskul';
 import HalamanSarana from './pages/HalamanSarana';
+import HalamanUnduhan from './pages/HalamanUnduhan';
 
 export default function App() {
   const { content, isLoggedIn, editMode } = useCMS();
@@ -98,6 +100,7 @@ export default function App() {
             <Route path="/beranda" element={<Home content={content} lang={lang} />} />
             <Route path="/profil" element={<ProfilSekolah content={content} lang={lang} />} />
             <Route path="/profil/struktur" element={<StrukturOrganisasi content={content} lang={lang} />} />
+            <Route path="/profil/komite" element={<HalamanKomite content={content} lang={lang} />} />
             <Route path="/profil/guru" element={<HalamanGuru content={content} lang={lang} />} />
             <Route path="/profil/perpustakaan" element={<HalamanPerpustakaan content={content} lang={lang} />} />
             <Route path="/profil/uks" element={<HalamanUKS content={content} lang={lang} />} />
@@ -110,6 +113,7 @@ export default function App() {
             <Route path="/prestasi/guru" element={<PrestasiGuru content={content} lang={lang} />} />
             <Route path="/prestasi/sekolah" element={<PrestasiSekolah content={content} lang={lang} />} />
             <Route path="/galeri" element={<HalamanGaleri content={content} lang={lang} />} />
+            <Route path="/unduhan" element={<HalamanUnduhan lang={lang} />} />
             <Route path="/berita" element={<HalamanBerita content={content} lang={lang} />} />
             <Route path="/spmb" element={<HalamanSPMB content={content} lang={lang} />} />
             <Route path="/kontak" element={<HalamanKontak content={content} lang={lang} />} />

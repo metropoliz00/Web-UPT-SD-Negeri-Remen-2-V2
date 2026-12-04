@@ -1,4 +1,5 @@
 import { SchoolContent } from '../types';
+import { defaultDigitalBooks } from './defaultBooks';
 
 export const defaultSchoolContent: SchoolContent = {
   schoolName: "UPT SD Negeri Remen 2",
@@ -439,6 +440,67 @@ export const defaultSchoolContent: SchoolContent = {
       color: "light"
     }
   ],
+  sebSettings: {
+    showLiburNasional: true,
+    showCutiBersama: true,
+    showHariBesar: true
+  },
+  kalenderPendidikan: [
+    {
+      id: "kaldik_1",
+      startDate: "2026-07-13",
+      endDate: "2026-07-15",
+      title: "MPLS (Masa Pengenalan Lingkungan Sekolah)",
+      category: "Kegiatan Akademik",
+      description: "Pengenalan lingkungan sekolah bagi peserta didik baru Tahun Pelajaran 2026/2027.",
+      isHoliday: false
+    },
+    {
+      id: "kaldik_2",
+      startDate: "2026-09-21",
+      endDate: "2026-09-26",
+      title: "Sumatif Tengah Semester (STS) Ganjil",
+      category: "Asesmen / Ujian",
+      description: "Pelaksanaan asesmen sumatif tengah semester ganjil kelas I s.d. VI.",
+      isHoliday: false
+    },
+    {
+      id: "kaldik_3",
+      startDate: "2026-12-07",
+      endDate: "2026-12-12",
+      title: "Sumatif Akhir Semester (SAS) Ganjil",
+      category: "Asesmen / Ujian",
+      description: "Penilaian sumatif akhir semester ganjil Tahun Pelajaran 2026/2027.",
+      isHoliday: false
+    },
+    {
+      id: "kaldik_4",
+      startDate: "2026-12-19",
+      endDate: "2026-12-19",
+      title: "Pembagian Rapor Semester Ganjil",
+      category: "Kegiatan Akademik",
+      description: "Penyerahan laporan hasil belajar peserta didik semester ganjil kepada orang tua/wali.",
+      isHoliday: false
+    },
+    {
+      id: "kaldik_5",
+      startDate: "2026-12-21",
+      endDate: "2027-01-02",
+      title: "Libur Akhir Semester Ganjil",
+      category: "Libur Sekolah / Semester",
+      description: "Libur semester ganjil sesuai Kalender Pendidikan Provinsi Jawa Timur / Kab. Tuban.",
+      isHoliday: true
+    },
+    {
+      id: "kaldik_6",
+      startDate: "2027-01-04",
+      endDate: "2027-01-04",
+      title: "Hari Pertama Masuk Semester Genap",
+      category: "Kegiatan Akademik",
+      description: "Kegiatan belajar mengajar awal Semester Genap Tahun Pelajaran 2026/2027.",
+      isHoliday: false
+    }
+  ],
   popupBannerUrl: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800",
   strukturSekolahImageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200",
   strukturKomiteImageUrl: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=1200",
@@ -636,7 +698,7 @@ export const defaultSchoolContent: SchoolContent = {
     }
   ],
   perpustakaan: {
-    deskripsi: "Perpustakaan 'Widya Pustaka' UPT SD Negeri Remen 2 adalah pusat literasi dan sumber belajar modern yang nyaman bagi seluruh peserta didik. Dengan koleksi lebih dari 2.500 buku cetak, ensiklopedia, dan ribuan akses e-book digital, kami berkomitmen menumbuhkan minat baca anak sejak usia dini dalam mendukung gerakan literasi nasional.",
+    deskripsi: "Perpustakaan 'Remda Pustaka' UPT SD Negeri Remen 2 adalah pusat literasi dan sumber belajar modern yang nyaman bagi seluruh peserta didik. Dengan koleksi lebih dari 2.500 buku cetak, ensiklopedia, dan ribuan akses e-book digital, kami berkomitmen menumbuhkan minat baca anak sejak usia dini dalam mendukung gerakan literasi nasional.",
     foto: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&q=80&w=1200",
     stats: [
       { label: "Total Koleksi Buku", value: "2.500+" },
@@ -656,9 +718,10 @@ export const defaultSchoolContent: SchoolContent = {
       { id: "p_lib_3", nama: "Gerakan Donasi Buku", deskripsi: "Program sukarela dari alumni dan wali murid untuk memperkaya khazanah pustaka sekolah.", jadwal: "Sepanjang Tahun" }
     ],
     dokumen: [
-      { id: "doc_lib_1", title: "Panduan Anggota Perpustakaan Widya Pustaka", url: "https://example.com/panduan_pustaka.pdf" },
+      { id: "doc_lib_1", title: "Panduan Anggota Perpustakaan Remda Pustaka", url: "https://example.com/panduan_pustaka.pdf" },
       { id: "doc_lib_2", title: "Formulir Pendaftaran Anggota Perpustakaan", url: "https://example.com/pendaftaran_perpus.pdf" }
-    ]
+    ],
+    koleksiBuku: defaultDigitalBooks
   },
   uks: {
     deskripsi: "Unit Kesehatan Sekolah (UKS) UPT SD Negeri Remen 2 merupakan pusat layanan kesehatan pertama, pencegahan penyakit, dan pendidikan pola hidup bersih dan sehat (PHBS) di lingkungan sekolah. Bekerja sama dengan Puskesmas Jenu, UKS kami senantiasa siap siaga menjaga kesehatan fisik serta mental siswa selama jam sekolah.",
@@ -683,6 +746,32 @@ export const defaultSchoolContent: SchoolContent = {
     dokumen: [
       { id: "doc_uks_1", title: "Buku Panduan Pola Hidup Bersih & Sehat (PHBS) Sekolah", url: "https://example.com/phbs_sekolah.pdf" },
       { id: "doc_uks_2", title: "SOP Penanganan Pertama Kecelakaan di Sekolah", url: "https://example.com/sop_p3k.pdf" }
+    ]
+  },
+  komite: {
+    deskripsi: "Komite Sekolah UPT SD Negeri Remen 2 adalah lembaga mandiri yang beranggotakan perwakilan orang tua/wali murid, tokoh masyarakat, serta pakar/pemerhati pendidikan di Kecamatan Jenu. Berpedoman pada Permendikbud Nomor 75 Tahun 2016, Komite Sekolah berperan aktif dalam memberikan pertimbangan kebijakan, menggalang dukungan peningkatan mutu layanan pendidikan, serta mengawasi transparansi dan akuntabilitas penyelenggaraan pendidikan.",
+    foto: "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=1200",
+    periode: "Masa Bakti 2024 - 2027",
+    stats: [
+      { label: "Pengurus Aktif", value: "7 Orang" },
+      { label: "Rapat Pleno / Tahun", value: "4x / Tahun" },
+      { label: "Program Sinergi", value: "6 Program" },
+      { label: "Masa Bakti", value: "2024-2027" }
+    ],
+    peranFungsi: [
+      { id: "f_kom_1", nama: "Pertimbangan Kebijakan", deskripsi: "Memberikan masukan dan pertimbangan dalam penyusunan RKAS, kurikulum operasional, dan program peningkatan mutu sekolah.", iconName: "ShieldCheck" },
+      { id: "f_kom_2", nama: "Dukungan Sarana & Mutu", deskripsi: "Mendorong partisipasi masyarakat serta mitra pendidikan dalam pengembangan fasilitas belajar dan prestasi siswa.", iconName: "HandHeart" },
+      { id: "f_kom_3", nama: "Pengawasan Transparansi", deskripsi: "Mengawal keterbukaan informasi publik, penggunaan anggaran pendidikan, serta standar layanan sekolah ramah anak.", iconName: "Eye" },
+      { id: "f_kom_4", nama: "Penghubung Masyarakat", deskripsi: "Menjembatani komunikasi harmonis dan tindak lanjut aspirasi antara wali murid, masyarakat Desa Remen, dan pihak sekolah.", iconName: "Users" }
+    ],
+    program: [
+      { id: "p_kom_1", nama: "Musyawarah Pleno Wali Murid", deskripsi: "Pertemuan berkala evaluasi program pembelajaran, penyampaian laporan kegiatan, dan penyerapan aspirasi orang tua siswa.", jadwal: "Setiap Awal Semester" },
+      { id: "p_kom_2", nama: "Gotong Royong Adiwiyata & Sarpras", deskripsi: "Gerakan kerja bakti bersama pemeliharaan taman TOGA, penghijauan halaman, dan peremajaan ruang kelas nyaman.", jadwal: "Triwulan Berkala" },
+      { id: "p_kom_3", nama: "Apresiasi Prestasi & Gelar Karya", deskripsi: "Sinergi dukungan kegiatan lomba OSN, FLS2N, O2SN, perkemahan pramuka, serta pameran proyek P5 siswa.", jadwal: "Tahunan & Insidental" }
+    ],
+    dokumen: [
+      { id: "doc_kom_1", title: "SK Kepengurusan Komite Sekolah UPT SD Negeri Remen 2", url: "https://example.com/sk_komite.pdf" },
+      { id: "doc_kom_2", title: "Anggaran Dasar & Anggaran Rumah Tangga (AD/ART) Komite", url: "https://example.com/ad_art_komite.pdf" }
     ]
   },
   dokumen: [

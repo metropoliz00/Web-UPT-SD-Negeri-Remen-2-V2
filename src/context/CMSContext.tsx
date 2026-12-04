@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { SchoolContent } from '../types';
 import { defaultSchoolContent } from '../data/defaultContent';
+import { defaultDigitalBooks } from '../data/defaultBooks';
 import { 
   logoutUser, 
   onSupabaseAuthStateChange, 
@@ -96,6 +97,12 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
         if (!merged.agenda || !Array.isArray(merged.agenda)) {
           merged.agenda = defaultSchoolContent.agenda;
         }
+        if (!merged.kalenderPendidikan || !Array.isArray(merged.kalenderPendidikan)) {
+          merged.kalenderPendidikan = defaultSchoolContent.kalenderPendidikan || [];
+        }
+        if (!merged.sebSettings) {
+          merged.sebSettings = defaultSchoolContent.sebSettings;
+        }
         if (!merged.strukturSekolah || !Array.isArray(merged.strukturSekolah)) {
           merged.strukturSekolah = defaultSchoolContent.strukturSekolah || [];
         }
@@ -104,6 +111,23 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
         }
         if (!merged.videos || !Array.isArray(merged.videos)) {
           merged.videos = defaultSchoolContent.videos || [];
+        }
+        if (merged.perpustakaan) {
+          merged.perpustakaan = {
+            ...merged.perpustakaan,
+            deskripsi: (merged.perpustakaan.deskripsi || '').replace(/Widya Pustaka/gi, 'Remda Pustaka'),
+            dokumen: (merged.perpustakaan.dokumen || []).map((doc) => ({
+              ...doc,
+              title: (doc.title || '').replace(/Widya Pustaka/gi, 'Remda Pustaka'),
+            })),
+            koleksiBuku:
+              merged.perpustakaan.koleksiBuku && merged.perpustakaan.koleksiBuku.length > 0
+                ? merged.perpustakaan.koleksiBuku
+                : defaultDigitalBooks,
+          };
+        }
+        if (!merged.komite) {
+          merged.komite = defaultSchoolContent.komite;
         }
         setDbContent(merged);
         setContent(merged);
