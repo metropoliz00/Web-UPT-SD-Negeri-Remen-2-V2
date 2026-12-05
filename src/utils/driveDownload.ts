@@ -190,8 +190,8 @@ export function parseGoogleDriveUrl(rawUrl?: string, preferredType?: string): Pa
       return { isDrive: false, kind: null, fileId: null, directUrl: trimmed };
     }
 
-    // /file/d/<ID>/view or /a/<domain>/file/d/<ID>/view
-    const fileMatch = path.match(/\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    // /file/d/<ID>/view or /file/u/0/d/<ID>/view or /a/<domain>/file/d/<ID>/view
+    const fileMatch = path.match(/\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
     if (fileMatch?.[1]) {
       const fileId = fileMatch[1];
       return {
@@ -236,7 +236,7 @@ export function parseGoogleDriveUrl(rawUrl?: string, preferredType?: string): Pa
 
   // 3. Google Docs / Sheets / Slides / Drawings: https://docs.google.com/...
   if (host === 'docs.google.com') {
-    const docMatch = path.match(/\/document\/d\/([a-zA-Z0-9_-]+)/i);
+    const docMatch = path.match(/\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
     if (docMatch?.[1]) {
       const fileId = docMatch[1];
       const format =
@@ -252,7 +252,7 @@ export function parseGoogleDriveUrl(rawUrl?: string, preferredType?: string): Pa
       };
     }
 
-    const sheetMatch = path.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/i);
+    const sheetMatch = path.match(/\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
     if (sheetMatch?.[1]) {
       const fileId = sheetMatch[1];
       const format =
@@ -270,7 +270,7 @@ export function parseGoogleDriveUrl(rawUrl?: string, preferredType?: string): Pa
       };
     }
 
-    const slideMatch = path.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/i);
+    const slideMatch = path.match(/\/presentation\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
     if (slideMatch?.[1]) {
       const fileId = slideMatch[1];
       const format =
@@ -286,7 +286,7 @@ export function parseGoogleDriveUrl(rawUrl?: string, preferredType?: string): Pa
       };
     }
 
-    const drawingMatch = path.match(/\/drawings\/d\/([a-zA-Z0-9_-]+)/i);
+    const drawingMatch = path.match(/\/drawings\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/i);
     if (drawingMatch?.[1]) {
       const fileId = drawingMatch[1];
       const format = normalizedExt === 'pdf' || typeHint.includes('pdf') ? 'pdf' : 'png';
@@ -496,6 +496,12 @@ export async function triggerVerifiedDownload(options: {
     return { ok: false, error: 'Tautan unduhan tidak valid.' };
   }
 
+  const parsedCloud = parseGoogleDriveUrl(rawUrl, options.fileType);
+  const directFallbackUrl =
+    parsedCloud.kind === 'file' && parsedCloud.fileId
+      ? `https://drive.usercontent.google.com/download?id=${encodeURIComponent(parsedCloud.fileId)}&export=download&confirm=t`
+      : parsedCloud.directUrl || rawUrl;
+
   // Same-origin /api/download proxy: fetch, validate headers + magic bytes, save with authoritative extension
   if (actionUrl.startsWith('/api/download')) {
     try {
@@ -507,21 +513,43 @@ export async function triggerVerifiedDownload(options: {
       const contentType = (response.headers.get('content-type') || '').toLowerCase();
 
       if (!response.ok) {
-        let errorMsg = 'Gagal mengunduh berkas dari Google Drive.';
         if (contentType.includes('application/json')) {
           const payload = await response.json().catch(() => null);
-          if (payload?.redirectUrl && response.status === 413) {
+          if (payload?.redirectUrl && (response.status === 413 || response.status === 429 || response.status >= 500)) {
+            triggerAnchorDownload(payload.redirectUrl, undefined, true);
+            return { ok: true };
+          }
+          // Explicit 403 private or 404 deleted file -> surface clear message
+          if (response.status === 400 || response.status === 403 || response.status === 404) {
+            return {
+              ok: false,
+              error: payload?.error || 'Berkas Google Drive tidak ditemukan atau belum disetel ke akses publik.',
+            };
+          }
+          // Other proxy errors with redirect hint -> fallback directly to Google CDN
+          if (payload?.redirectUrl) {
             triggerAnchorDownload(payload.redirectUrl, undefined, true);
             return { ok: true };
           }
           if (payload?.error) {
-            errorMsg = payload.error;
+            return { ok: false, error: payload.error };
           }
         }
-        return { ok: false, error: errorMsg };
+
+        // Non-JSON error (e.g. Vercel serverless 500/502/504/413/404 SPA fallback) ->
+        // transparently fall back to direct Google CDN download in user's browser.
+        if (directFallbackUrl && /^https?:\/\//i.test(directFallbackUrl)) {
+          triggerAnchorDownload(directFallbackUrl, undefined, true);
+          return { ok: true };
+        }
+        return { ok: false, error: 'Gagal mengunduh berkas dari Google Drive.' };
       }
 
       if (contentType.includes('text/html') || contentType.includes('application/json')) {
+        if (directFallbackUrl && /^https?:\/\//i.test(directFallbackUrl)) {
+          triggerAnchorDownload(directFallbackUrl, undefined, true);
+          return { ok: true };
+        }
         return {
           ok: false,
           error: 'Tautan tidak menghasilkan file langsung (kemungkinan file bersifat pribadi atau membutuhkan izin akses).',
@@ -536,6 +564,10 @@ export async function triggerVerifiedDownload(options: {
       const headBuf = new Uint8Array(await blob.slice(0, 2048).arrayBuffer());
       const sniffed = sniffClientBuffer(headBuf, options.fileType);
       if (sniffed.isHtml) {
+        if (directFallbackUrl && /^https?:\/\//i.test(directFallbackUrl)) {
+          triggerAnchorDownload(directFallbackUrl, undefined, true);
+          return { ok: true };
+        }
         return {
           ok: false,
           error: 'File tidak dapat diunduh karena tautan mengembalikan halaman HTML, bukan dokumen.',
@@ -562,6 +594,10 @@ export async function triggerVerifiedDownload(options: {
 
       return { ok: true };
     } catch {
+      if (directFallbackUrl && /^https?:\/\//i.test(directFallbackUrl)) {
+        triggerAnchorDownload(directFallbackUrl, undefined, true);
+        return { ok: true };
+      }
       return { ok: false, error: 'Terjadi gangguan koneksi saat mengunduh file. Silakan coba lagi.' };
     }
   }
