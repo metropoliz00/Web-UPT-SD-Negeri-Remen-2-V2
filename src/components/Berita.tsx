@@ -10,12 +10,98 @@ interface BeritaProps {
   lang: 'id' | 'en';
 }
 
+function renderArticleLead(
+  text: string,
+  boldClassName = 'font-bold text-slate-900 dark:text-white'
+) {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return null;
+
+  // 1. Journalistic dateline prefix (e.g. "Tuban, Berita Sekolah - ..." or "Jenu, Tuban — ...")
+  const datelineMatch = trimmed.match(/^([^.!?\n]{2,65}?\s[-–—]\s+)([\s\S]+)$/);
+  if (datelineMatch) {
+    return (
+      <>
+        <strong className={boldClassName}>{datelineMatch[1]}</strong>
+        {datelineMatch[2]}
+      </>
+    );
+  }
+
+  // 2. Colon prefix (e.g. "Pengumuman: ...")
+  const colonMatch = trimmed.match(/^([^.!?\n]{2,50}?:\s+)([\s\S]+)$/);
+  if (colonMatch) {
+    return (
+      <>
+        <strong className={boldClassName}>{colonMatch[1]}</strong>
+        {colonMatch[2]}
+      </>
+    );
+  }
+
+  // 3. Opening lead phrase (first 2-4 words cleanly)
+  const matches = [...trimmed.matchAll(/\S+/g)];
+  if (matches.length <= 3) {
+    return <strong className={boldClassName}>{trimmed}</strong>;
+  }
+
+  const connectors = new Set([
+    'dan',
+    'atau',
+    'di',
+    'ke',
+    'dari',
+    'yang',
+    'untuk',
+    'dengan',
+    'antara',
+    'pada',
+    'dalam',
+    'sebagai',
+    'serta',
+  ]);
+
+  let leadCount = 3;
+  const thirdWord = matches[2][0].toLowerCase().replace(/[.,;:!?]/g, '');
+  const fourthWord = matches[3]?.[0] || '';
+  if (connectors.has(thirdWord)) {
+    leadCount = 2;
+  } else if (
+    matches.length > 4 &&
+    /^[A-Z]/.test(fourthWord) &&
+    !connectors.has(fourthWord.toLowerCase().replace(/[.,;:!?]/g, ''))
+  ) {
+    leadCount = 4;
+  }
+
+  const lastToken = matches[leadCount - 1];
+  const splitIndex = (lastToken.index ?? 0) + lastToken[0].length;
+
+  return (
+    <>
+      <strong className={boldClassName}>{trimmed.slice(0, splitIndex)}</strong>
+      {trimmed.slice(splitIndex)}
+    </>
+  );
+}
+
 export default function Berita({ items, lang }: BeritaProps) {
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [currentPage, setCurrentPage] = useState(1);
   const [activeArticle, setActiveArticle] = useState<BeritaItem | null>(null);
+  const [imageOrientations, setImageOrientations] = useState<Record<string, 'portrait' | 'landscape'>>({});
+
+  const handleImageLoad = (id: string, e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const orientation: 'portrait' | 'landscape' =
+      img.naturalHeight > img.naturalWidth ? 'portrait' : 'landscape';
+    setImageOrientations((prev) =>
+      prev[id] === orientation ? prev : { ...prev, [id]: orientation }
+    );
+  };
 
   useEffect(() => {
     const state = location.state as { category?: string; articleId?: string } | null;
@@ -123,8 +209,10 @@ export default function Berita({ items, lang }: BeritaProps) {
         {/* News Grid Column Cards */}
         {currentItems.length > 0 ? (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-              {currentItems.map((article, idx) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-start">
+              {currentItems.map((article, idx) => {
+                const isPortrait = imageOrientations[article.id] === 'portrait';
+                return (
                 <Reveal
                   key={`${article.id}-${selectedCategory}-${currentPage}`}
                   direction="up"
@@ -136,14 +224,26 @@ export default function Berita({ items, lang }: BeritaProps) {
                   <div
                     className="w-full group bg-slate-50/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between"
                   >
-                    {/* Thumbnail header */}
-                    <div className="relative aspect-video overflow-hidden">
+                    {/* Thumbnail header - adapts to portrait or landscape */}
+                    <div
+                      className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800/80 ${
+                        isPortrait
+                          ? 'flex items-center justify-center'
+                          : 'aspect-video w-full'
+                      }`}
+                    >
                       <img
+                        key={article.thumbnail}
                         src={article.thumbnail}
                         alt={article.title}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                        onLoad={(e) => handleImageLoad(article.id, e)}
+                        className={
+                          isPortrait
+                            ? 'w-full h-auto max-h-[440px] object-contain group-hover:scale-[1.02] transition-transform duration-700'
+                            : 'w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700'
+                        }
                       />
-                      <span className="absolute top-3.5 left-3.5 bg-brand-primary text-slate-950 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
+                      <span className="absolute top-3.5 left-3.5 bg-brand-primary text-slate-950 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
                         {article.category}
                       </span>
                     </div>
@@ -163,8 +263,8 @@ export default function Berita({ items, lang }: BeritaProps) {
                           {article.title}
                         </h3>
 
-                        <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed line-clamp-3">
-                          {article.summary}
+                        <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-relaxed line-clamp-3 text-justify">
+                          {renderArticleLead(article.summary, 'font-bold text-slate-800 dark:text-white')}
                         </p>
                       </div>
 
@@ -180,7 +280,8 @@ export default function Berita({ items, lang }: BeritaProps) {
                     </div>
                   </div>
                 </Reveal>
-              ))}
+                );
+              })}
             </div>
 
             {/* Pagination Controls */}
@@ -227,7 +328,9 @@ export default function Berita({ items, lang }: BeritaProps) {
 
       {/* Article Detail Full Reader Modal */}
       <AnimatePresence>
-        {activeArticle && (
+        {activeArticle && (() => {
+          const isModalPortrait = imageOrientations[activeArticle.id] === 'portrait';
+          return (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -242,63 +345,95 @@ export default function Berita({ items, lang }: BeritaProps) {
               exit={{ opacity: 0, scale: 0.97, y: 10 }}
               transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+              className={`relative w-full bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-100 dark:border-slate-800 max-h-[90vh] overflow-y-auto ${
+                isModalPortrait ? 'max-w-4xl' : 'max-w-3xl'
+              }`}
             >
-              {/* Thumbnail banner */}
-              <div className="relative bg-slate-950 flex items-center justify-center p-2 sm:p-4">
-                <img
-                  src={activeArticle.thumbnail}
-                  alt={activeArticle.title}
-                  className="w-full max-h-[48vh] sm:max-h-[55vh] object-contain rounded-xl"
-                />
-                <button
-                  onClick={() => setActiveArticle(null)}
-                  className="absolute top-4 right-4 bg-slate-950/65 hover:bg-slate-950 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-10 transition-colors cursor-pointer"
+              <button
+                onClick={() => setActiveArticle(null)}
+                className="absolute top-4 right-4 bg-slate-950/65 hover:bg-slate-950 text-white hover:text-brand-primary rounded-full p-2.5 text-sm font-bold z-20 transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className={isModalPortrait ? 'grid grid-cols-1 md:grid-cols-12' : ''}>
+                {/* Thumbnail banner - adapts to portrait or landscape */}
+                <div
+                  className={
+                    isModalPortrait
+                      ? 'md:col-span-5 relative bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4 sm:p-5'
+                      : 'relative bg-slate-950 flex items-center justify-center p-2 sm:p-4'
+                  }
                 >
-                  ✕
-                </button>
-                <div className="absolute top-4 left-4">
-                  <span className="bg-brand-primary text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-md uppercase tracking-widest shadow">
-                    {activeArticle.category}
-                  </span>
-                </div>
-              </div>
-
-              {/* Read Content */}
-              <div className="p-5 sm:p-8 space-y-5">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-4 tabular-nums">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4" />
-                    <span>{activeArticle.date}</span>
-                  </span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <User className="h-4 w-4" />
-                    <span>Ditulis oleh: Administrator</span>
-                  </span>
+                  <img
+                    key={activeArticle.thumbnail}
+                    src={activeArticle.thumbnail}
+                    alt={activeArticle.title}
+                    onLoad={(e) => handleImageLoad(activeArticle.id, e)}
+                    className={
+                      isModalPortrait
+                        ? 'w-auto max-w-full max-h-[60vh] md:max-h-[75vh] object-contain rounded-xl shadow-md'
+                        : 'w-full max-h-[48vh] sm:max-h-[55vh] object-contain rounded-xl'
+                    }
+                  />
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-brand-primary text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-md uppercase tracking-widest shadow">
+                      {activeArticle.category}
+                    </span>
+                  </div>
                 </div>
 
-                <h3 className="font-display font-bold text-xl sm:text-3xl text-slate-800 dark:text-white leading-tight">
-                  {activeArticle.title}
-                </h3>
+                {/* Read Content */}
+                <div
+                  className={`p-5 sm:p-8 space-y-5 ${
+                    isModalPortrait ? 'md:col-span-7 flex flex-col justify-between' : ''
+                  }`}
+                >
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 pb-4 tabular-nums pr-8">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="h-4 w-4" />
+                        <span>{activeArticle.date}</span>
+                      </span>
+                      <span>•</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <User className="h-4 w-4" />
+                        <span>Ditulis oleh: Administrator</span>
+                      </span>
+                    </div>
 
-                {/* News Body Paragraphs */}
-                <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal whitespace-pre-line">
-                  {activeArticle.content}
-                </div>
+                    <h3 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-slate-800 dark:text-white leading-tight">
+                      {activeArticle.title}
+                    </h3>
 
-                <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <button
-                    onClick={() => setActiveArticle(null)}
-                    className="px-6 py-2.5 bg-brand-primary text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all cursor-pointer"
-                  >
-                    {lang === 'id' ? 'Selesai Membaca' : 'Close Reader'}
-                  </button>
+                    {/* News Body Paragraphs */}
+                    <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                      {(activeArticle.content || '')
+                        .split(/\n\s*\n|\n/)
+                        .map((p) => p.trim())
+                        .filter(Boolean)
+                        .map((paragraph, idx) => (
+                          <p key={idx} className="text-justify">
+                            {idx === 0 ? renderArticleLead(paragraph) : paragraph}
+                          </p>
+                        ))}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                      onClick={() => setActiveArticle(null)}
+                      className="px-6 py-2.5 bg-brand-primary text-white font-semibold text-xs rounded-xl uppercase tracking-wider transition-all cursor-pointer"
+                    >
+                      {lang === 'id' ? 'Selesai Membaca' : 'Close Reader'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </motion.div>
           </motion.div>
-        )}
+          );
+        })()}
       </AnimatePresence>
     </section>
   );

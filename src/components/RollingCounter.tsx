@@ -6,11 +6,11 @@ interface RollingCounterProps {
 }
 
 export function RollingCounter({ value, duration = 2000 }: RollingCounterProps) {
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(value);
 
   useEffect(() => {
     let startTimestamp: number | null = null;
-    const startValue = 1;
+    const startValue = 0;
     const endValue = value;
 
     if (endValue <= startValue) {

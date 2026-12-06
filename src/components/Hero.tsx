@@ -56,7 +56,7 @@ export default function Hero({
   runningTextSpeed
 }: HeroProps) {
   const navigate = useNavigate();
-  const { visitorCount, content } = useCMS();
+  const { visitorStats, content } = useCMS();
   const spmbRegistrationLink = getValidRegistrationLink(content?.ppdb?.registrationLink);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [typedText, setTypedText] = useState('');
@@ -307,11 +307,36 @@ export default function Hero({
               className="rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xl relative border border-white/60 dark:border-white/10 bg-white/85 dark:bg-slate-950/55 text-slate-800 dark:text-white overflow-hidden backdrop-blur-md"
             >
               {/* Card top banner */}
-              <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+              <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
                 <span className="text-xs font-bold uppercase tracking-widest text-brand-primary">{lang === 'id' ? 'Info Terkini' : 'Latest Info'}</span>
-                <div className="flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-white/10 rounded-full px-3 py-1 tabular-nums">
+                <div className="flex items-center space-x-1.5 text-xs text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-white/10 rounded-full px-3 py-1 tabular-nums">
                   <Eye className="h-3.5 w-3.5 text-brand-primary shrink-0" />
-                  <span>Visitor: <strong className="font-semibold"><RollingCounter value={visitorCount} /></strong></span>
+                  <span>
+                    {lang === 'id' ? 'Pengunjung:' : 'Visitors:'}{' '}
+                    <strong className="font-semibold text-brand-navy dark:text-white">
+                      <RollingCounter value={visitorStats.total} />
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Pengunjung Hari Ini & Bulan Ini */}
+              <div className="grid grid-cols-2 gap-2 mb-4">
+                <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-[11px] sm:text-xs tabular-nums">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    {lang === 'id' ? 'Hari ini' : 'Today'}
+                  </span>
+                  <strong className="font-bold text-brand-navy dark:text-white">
+                    <RollingCounter value={visitorStats.today} />
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-[11px] sm:text-xs tabular-nums">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">
+                    {lang === 'id' ? 'Bulan ini' : 'This month'}
+                  </span>
+                  <strong className="font-bold text-brand-navy dark:text-white">
+                    <RollingCounter value={visitorStats.thisMonth} />
+                  </strong>
                 </div>
               </div>
 

@@ -24,6 +24,8 @@ const getIcon = (name: string) => {
 
 export default function HalamanKomite({ content, lang }: KomiteProps) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<StrukturItem | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
 
   const komite = content.komite || {
@@ -95,6 +97,15 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
   const pengurusList: StrukturItem[] = [...(content.strukturKomite || [])].sort(
     (a, b) => (a.order || 99) - (b.order || 99)
   );
+
+  // Build seamless marquee track matching GTK carousel
+  const repeatCount = pengurusList.length > 0 ? Math.max(2, Math.ceil(8 / pengurusList.length)) : 0;
+  const halfTrack: StrukturItem[] = [];
+  for (let i = 0; i < repeatCount; i++) {
+    halfTrack.push(...pengurusList);
+  }
+  const marqueeTrack = [...halfTrack, ...halfTrack];
+  const marqueeDurationSec = Math.max(24, halfTrack.length * 4.2);
 
   const chartUrl =
     content.strukturKomiteImageUrl ||
@@ -251,57 +262,164 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
 
             {/* Daftar Pengurus & Anggota Komite */}
             {pengurusList.length > 0 && (
-              <div className="space-y-4">
-                <Reveal className="flex items-center justify-between gap-2">
-                  <h3 className="font-display font-bold text-lg sm:text-xl text-brand-navy dark:text-white">
-                    {lang === 'id'
-                      ? 'Susunan Pengurus & Anggota Komite'
-                      : 'Committee Board & Members'}
-                  </h3>
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-                    {pengurusList.length} {lang === 'id' ? 'Pengurus' : 'Members'}
-                  </span>
+              <div className="space-y-5 sm:space-y-6">
+                <Reveal className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="font-display font-bold text-lg sm:text-xl text-brand-navy dark:text-white">
+                      {lang === 'id'
+                        ? 'Susunan Pengurus & Anggota Komite'
+                        : 'Committee Board & Members'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 tabular-nums">
+                      {pengurusList.length}{' '}
+                      {lang === 'id' ? 'Pengurus & Anggota Komite' : 'Committee Members'}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowAll((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy dark:text-brand-primary hover:text-brand-orange underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap py-2 px-1"
+                    >
+                      {showAll ? (
+                        <>
+                          <Icons.ArrowLeft className="h-4 w-4 shrink-0" />
+                          <span>{lang === 'id' ? 'Kembali' : 'Back'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{lang === 'id' ? 'Selengkapnya' : 'View All'}</span>
+                          <Icons.ArrowRight className="h-4 w-4 shrink-0" />
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </Reveal>
 
-                <StaggerGroup stagger={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {pengurusList.map((member) => (
-                    <StaggerItem key={member.id} className="flex">
-                    <article
-                      className="w-full bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/70 shadow-sm hover:shadow-md transition-all overflow-hidden flex items-center gap-4 p-4"
-                    >
-                      <div className="h-20 w-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 shrink-0 border border-slate-200/60 dark:border-slate-600/50">
-                        {member.photo && !failedPhotos[member.id] ? (
-                          <img
-                            src={member.photo}
-                            alt={member.name}
-                            referrerPolicy="no-referrer"
-                            onError={() => handlePhotoError(member.id)}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-400">
-                            <Icons.User className="h-8 w-8" />
-                          </div>
-                        )}
-                      </div>
+                {!showAll ? (
+                  /* Running Carousel Mode (matching GTK style) */
+                  <Reveal direction="up" distance={18} delay={0.14} className="space-y-5">
+                    <div className="gtk-carousel-wrapper relative overflow-hidden py-1">
+                      <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50/90 dark:from-slate-900/90 to-transparent z-10" />
+                      <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50/90 dark:from-slate-900/90 to-transparent z-10" />
 
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-brand-orange">
-                          {member.role}
-                        </span>
-                        <h4 className="font-display font-bold text-sm sm:text-[15px] text-slate-950 dark:text-white leading-snug break-words">
-                          {member.name}
-                        </h4>
-                        {member.tugasTambahan && member.tugasTambahan !== '-' && (
-                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug break-words">
-                            {member.tugasTambahan}
-                          </p>
-                        )}
+                      <div
+                        className="animate-gtk-marquee"
+                        style={{
+                          animationDuration: `${marqueeDurationSec}s`,
+                        }}
+                      >
+                        {marqueeTrack.map((member, index) => {
+                          const imgKey = `komite-carousel-${member.id}-${index}`;
+                          return (
+                            <article
+                              key={imgKey}
+                              onClick={() => setSelectedMember(member)}
+                              className="group mr-4 sm:mr-5 w-max min-w-[270px] sm:min-w-[300px] md:min-w-[330px] shrink-0 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col"
+                            >
+                              <div className="pt-4 sm:pt-5 px-5 flex justify-center">
+                                <div className="w-[152px] sm:w-[168px] md:w-[180px] aspect-[2/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 border border-slate-200/70 dark:border-slate-600/50 shadow-sm">
+                                  {member.photo && !failedPhotos[member.id] ? (
+                                    <img
+                                      src={member.photo}
+                                      alt={member.name}
+                                      referrerPolicy="no-referrer"
+                                      onError={() => handlePhotoError(member.id)}
+                                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                                      <Icons.User className="h-10 w-10 mb-2" />
+                                      <span className="text-xs font-medium">{member.name}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="px-5 py-4 sm:px-6 sm:py-4 text-center flex-1 flex flex-col justify-center space-y-1">
+                                <h4 className="font-display font-bold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-snug group-hover:text-brand-primary transition-colors whitespace-nowrap">
+                                  {member.name}
+                                </h4>
+                                <p className="text-xs font-semibold text-brand-orange leading-snug whitespace-nowrap">
+                                  {member.role}
+                                </p>
+                                {member.tugasTambahan && member.tugasTambahan !== '-' && (
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug whitespace-nowrap">
+                                    {member.tugasTambahan}
+                                  </p>
+                                )}
+                              </div>
+                            </article>
+                          );
+                        })}
                       </div>
-                    </article>
-                    </StaggerItem>
-                  ))}
-                </StaggerGroup>
+                    </div>
+
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setShowAll(true)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-brand-primary/40 dark:border-slate-700 hover:bg-brand-primary hover:text-white hover:border-brand-primary text-brand-navy dark:text-white text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 cursor-pointer"
+                      >
+                        <span>{lang === 'id' ? 'Selengkapnya' : 'View All'}</span>
+                        <Icons.ArrowRight className="h-4 w-4 shrink-0" />
+                      </button>
+                    </div>
+                  </Reveal>
+                ) : (
+                  /* Expanded Grid Mode */
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    {pengurusList.map((member, idx) => (
+                      <Reveal
+                        key={member.id}
+                        direction="up"
+                        distance={18}
+                        delay={Math.min(idx * 0.09, 0.45)}
+                        immediate
+                        className="flex"
+                      >
+                        <article
+                          onClick={() => setSelectedMember(member)}
+                          className="w-full group bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col justify-between"
+                        >
+                          <div className="pt-5 px-5 flex justify-center">
+                            <div className="w-[160px] sm:w-[176px] aspect-[2/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 border border-slate-200/70 dark:border-slate-600/50 shadow-sm">
+                              {member.photo && !failedPhotos[member.id] ? (
+                                <img
+                                  src={member.photo}
+                                  alt={member.name}
+                                  referrerPolicy="no-referrer"
+                                  onError={() => handlePhotoError(member.id)}
+                                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                                  <Icons.User className="h-10 w-10 mb-2" />
+                                  <span className="text-xs font-medium">{member.name}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-center text-center space-y-1">
+                            <h4 className="font-display font-bold text-sm sm:text-base text-brand-navy dark:text-white leading-snug group-hover:text-brand-primary transition-colors break-words">
+                              {member.name}
+                            </h4>
+                            <p className="text-xs font-semibold text-brand-orange leading-snug break-words">
+                              {member.role}
+                            </p>
+                            {member.tugasTambahan && member.tugasTambahan !== '-' && (
+                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug break-words">
+                                {member.tugasTambahan}
+                              </p>
+                            )}
+                          </div>
+                        </article>
+                      </Reveal>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -408,6 +526,74 @@ export default function HalamanKomite({ content, lang }: KomiteProps) {
                 referrerPolicy="no-referrer"
                 className="max-w-full max-h-full object-contain rounded-xl shadow-2xl border border-white/10"
               />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Detail Modal when clicking any Komite member card */}
+      <AnimatePresence>
+        {selectedMember && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32 }}
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setSelectedMember(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-slate-950/65 hover:bg-slate-950 text-white transition-colors cursor-pointer"
+                aria-label="Tutup profil"
+              >
+                <Icons.X className="h-4 w-4" />
+              </button>
+
+              <div className="bg-slate-950 flex items-center justify-center p-4 sm:p-5">
+                {selectedMember.photo && !failedPhotos[selectedMember.id] ? (
+                  <img
+                    src={selectedMember.photo}
+                    alt={selectedMember.name}
+                    referrerPolicy="no-referrer"
+                    onError={() => handlePhotoError(selectedMember.id)}
+                    className="max-h-[44vh] w-full object-contain rounded-xl"
+                  />
+                ) : (
+                  <div className="py-12 flex flex-col items-center justify-center text-slate-400">
+                    <Icons.User className="h-14 w-14 mb-2" />
+                    <span className="text-xs">{selectedMember.name}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-2.5 text-center">
+                <h3 className="font-display font-bold text-lg sm:text-xl text-brand-navy dark:text-white leading-snug">
+                  {selectedMember.name}
+                </h3>
+                <p className="text-xs sm:text-sm font-bold text-brand-orange uppercase tracking-wide">
+                  {selectedMember.role}
+                </p>
+                {selectedMember.tugasTambahan && selectedMember.tugasTambahan !== '-' && (
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    {selectedMember.tugasTambahan}
+                  </p>
+                )}
+                {selectedMember.nip && selectedMember.nip !== '-' && (
+                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums break-all">
+                    NIP. {selectedMember.nip}
+                  </p>
+                )}
+              </div>
             </motion.div>
           </motion.div>
         )}

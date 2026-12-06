@@ -49,7 +49,7 @@ import CalendarComponent from './CalendarComponent';
 import { Database } from 'lucide-react';
 
 export default function AdminCMS({ initialContent, onBackToSite }: AdminCMSProps) {
-  const { logInAdmin, visitorCount } = useCMS();
+  const { logInAdmin, visitorCount, visitorStats } = useCMS();
   const [token, setToken] = useState<string | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loginError, setLoginError] = useState('');
@@ -881,6 +881,11 @@ const RichTextEditor = ({ label, value, onChange, placeholder }: { label: string
                           stat.value
                         )}
                       </p>
+                      {stat.label === 'Total Pengunjung' && (
+                        <p className="text-[10px] font-semibold text-slate-500 mt-0.5 tabular-nums">
+                          Hari ini: {visitorStats.today} · Bulan ini: {visitorStats.thisMonth}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ))}

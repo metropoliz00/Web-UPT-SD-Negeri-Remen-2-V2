@@ -7,8 +7,9 @@ import {
   onSupabaseAuthStateChange, 
   getCMSContent, 
   saveCMSContent, 
-  incrementVisitorCount,
-  getVisitorCount,
+  incrementVisitorStatsOnce,
+  getVisitorStats,
+  VisitorStats,
   verifyAdminLogin
 } from '../supabase';
 
@@ -30,6 +31,7 @@ interface CMSContextType {
   isSaving: boolean;
   hasChanges: boolean;
   visitorCount: number;
+  visitorStats: VisitorStats;
 }
 
 const CMSContext = createContext<CMSContextType | undefined>(undefined);
@@ -42,16 +44,16 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
-  const [visitorCount, setVisitorCount] = useState<number>(0);
+  const [visitorStats, setVisitorStats] = useState<VisitorStats>({ total: 0, today: 0, thisMonth: 0 });
 
   // Load and increment visitor counter on actual application refresh
   useEffect(() => {
     let isMounted = true;
     const fetchAndIncrementVisitor = async () => {
       try {
-        const count = await incrementVisitorCount();
+        const stats = await incrementVisitorStatsOnce();
         if (isMounted) {
-          setVisitorCount(count);
+          setVisitorStats(stats);
         }
       } catch (err) {
         console.error("Failed to update visitor count:", err);
@@ -62,9 +64,9 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
     // Poll for updates every 60 seconds to keep it "sesuai database"
     const interval = setInterval(async () => {
       try {
-        const count = await getVisitorCount();
+        const stats = await getVisitorStats();
         if (isMounted) {
-          setVisitorCount(count);
+          setVisitorStats(stats);
         }
       } catch (err) {
         console.error("Failed to poll visitor count:", err);
@@ -250,7 +252,8 @@ export function CMSProvider({ children }: { children: React.ReactNode }) {
         setActiveSection,
         isSaving,
         hasChanges,
-        visitorCount
+        visitorCount: visitorStats.total,
+        visitorStats
       }}
     >
       {children}

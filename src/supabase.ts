@@ -150,76 +150,162 @@ export const saveCMSContent = async (content: SchoolContent): Promise<void> => {
   }
 };
 
-// 3. Visitor count
-export const getVisitorCount = async (): Promise<number> => {
-  const getLocalCount = () => {
-    const local = localStorage.getItem('school_visitor_count');
-    return local ? parseInt(local, 10) : 1248; // A polished starting visitor count
-  };
+// 3. Visitor stats (total, today, thisMonth) - strictly synced with Supabase `stats` table
+export interface VisitorStats {
+  total: number;
+  today: number;
+  thisMonth: number;
+}
 
+const getPeriodKeys = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const now = new Date();
+  const year = parts.find((p) => p.type === 'year')?.value || String(now.getFullYear());
+  const month = parts.find((p) => p.type === 'month')?.value || String(now.getMonth() + 1).padStart(2, '0');
+  const day = parts.find((p) => p.type === 'day')?.value || String(now.getDate()).padStart(2, '0');
+  return {
+    dayKey: `${year}-${month}-${day}`,
+    monthKey: `${year}-${month}`,
+  };
+};
+
+const getLocalVisitorStats = (): VisitorStats => {
+  const { dayKey, monthKey } = getPeriodKeys();
+  const totalRaw = localStorage.getItem('school_visitor_count');
+  const parsedTotal = totalRaw ? parseInt(totalRaw, 10) : 0;
+  const total = Number.isFinite(parsedTotal) && parsedTotal >= 0 ? parsedTotal : 0;
+
+  const storedDayKey = localStorage.getItem('school_visitor_day_key');
+  const dayRaw = localStorage.getItem('school_visitor_day_count');
+  const parsedDay = storedDayKey === dayKey && dayRaw ? parseInt(dayRaw, 10) : 0;
+  const today = Number.isFinite(parsedDay) && parsedDay >= 0 ? parsedDay : 0;
+
+  const storedMonthKey = localStorage.getItem('school_visitor_month_key');
+  const monthRaw = localStorage.getItem('school_visitor_month_count');
+  const parsedMonth = storedMonthKey === monthKey && monthRaw ? parseInt(monthRaw, 10) : 0;
+  const thisMonth = Number.isFinite(parsedMonth) && parsedMonth >= 0 ? parsedMonth : 0;
+
+  return { total, today, thisMonth };
+};
+
+const saveLocalVisitorStats = (stats: VisitorStats) => {
+  const { dayKey, monthKey } = getPeriodKeys();
+  localStorage.setItem('school_visitor_count', stats.total.toString());
+  localStorage.setItem('school_visitor_day_key', dayKey);
+  localStorage.setItem('school_visitor_day_count', stats.today.toString());
+  localStorage.setItem('school_visitor_month_key', monthKey);
+  localStorage.setItem('school_visitor_month_count', stats.thisMonth.toString());
+};
+
+export const getVisitorStats = async (): Promise<VisitorStats> => {
   if (!isSupabaseConfigured) {
-    return getLocalCount();
+    return getLocalVisitorStats();
   }
+
+  const { dayKey, monthKey } = getPeriodKeys();
+  const dayId = `visitors_day_${dayKey}`;
+  const monthId = `visitors_month_${monthKey}`;
 
   try {
     const { data, error } = await supabase!
       .from('stats')
-      .select('count')
-      .eq('id', 'visitors')
-      .maybeSingle();
+      .select('id, count')
+      .in('id', ['visitors', dayId, monthId]);
 
     if (error) throw error;
-    
-    if (data && typeof data.count === 'number') {
-      localStorage.setItem('school_visitor_count', data.count.toString());
-      return data.count;
-    } else {
-      // Row doesn't exist yet, try to initialize it
-      const initialCount = getLocalCount();
-      await supabase!
-        .from('stats')
-        .insert({ id: 'visitors', count: initialCount });
-      return initialCount;
-    }
+
+    const map = new Map<string, number>();
+    (data || []).forEach((row: { id: string; count: number }) => {
+      if (typeof row.count === 'number') {
+        map.set(row.id, row.count);
+      }
+    });
+
+    const stats: VisitorStats = {
+      total: map.get('visitors') ?? 0,
+      today: map.get(dayId) ?? 0,
+      thisMonth: map.get(monthId) ?? 0,
+    };
+
+    saveLocalVisitorStats(stats);
+    return stats;
   } catch (err) {
     console.warn("Visitor table check deferred, using local visitor counter fallback:", err);
-    return getLocalCount();
+    return getLocalVisitorStats();
   }
 };
 
-export const incrementVisitorCount = async (): Promise<number> => {
-  const getLocalCount = () => {
-    const local = localStorage.getItem('school_visitor_count');
-    return local ? parseInt(local, 10) : 1248;
-  };
-
+export const incrementVisitorStats = async (): Promise<VisitorStats> => {
   if (!isSupabaseConfigured) {
-    const next = getLocalCount() + 1;
-    localStorage.setItem('school_visitor_count', next.toString());
-    return next;
+    const localStats = getLocalVisitorStats();
+    const nextLocal: VisitorStats = {
+      total: localStats.total + 1,
+      today: localStats.today + 1,
+      thisMonth: localStats.thisMonth + 1,
+    };
+    saveLocalVisitorStats(nextLocal);
+    return nextLocal;
   }
 
+  const { dayKey, monthKey } = getPeriodKeys();
+  const dayId = `visitors_day_${dayKey}`;
+  const monthId = `visitors_month_${monthKey}`;
+
   try {
-    const currentCount = await getVisitorCount();
-    const newCount = currentCount + 1;
+    const current = await getVisitorStats();
+    const updated: VisitorStats = {
+      total: current.total + 1,
+      today: current.today + 1,
+      thisMonth: current.thisMonth + 1,
+    };
+    const nowIso = new Date().toISOString();
 
     const { error } = await supabase!
       .from('stats')
-      .upsert({ 
-        id: 'visitors', 
-        count: newCount, 
-        updated_at: new Date().toISOString() 
-      });
+      .upsert([
+        { id: 'visitors', count: updated.total, updated_at: nowIso },
+        { id: dayId, count: updated.today, updated_at: nowIso },
+        { id: monthId, count: updated.thisMonth, updated_at: nowIso },
+      ]);
 
     if (error) throw error;
-    localStorage.setItem('school_visitor_count', newCount.toString());
-    return newCount;
+    saveLocalVisitorStats(updated);
+    return updated;
   } catch (err) {
-    console.warn("Failed to update visitor count in database, updating locally:", err);
-    const next = getLocalCount() + 1;
-    localStorage.setItem('school_visitor_count', next.toString());
-    return next;
+    console.warn("Failed to update visitor stats in database, updating locally:", err);
+    const localStats = getLocalVisitorStats();
+    const nextLocal: VisitorStats = {
+      total: localStats.total + 1,
+      today: localStats.today + 1,
+      thisMonth: localStats.thisMonth + 1,
+    };
+    saveLocalVisitorStats(nextLocal);
+    return nextLocal;
   }
+};
+
+let initialVisitIncrementPromise: Promise<VisitorStats> | null = null;
+
+export const incrementVisitorStatsOnce = (): Promise<VisitorStats> => {
+  if (!initialVisitIncrementPromise) {
+    initialVisitIncrementPromise = incrementVisitorStats();
+  }
+  return initialVisitIncrementPromise;
+};
+
+export const getVisitorCount = async (): Promise<number> => {
+  const stats = await getVisitorStats();
+  return stats.total;
+};
+
+export const incrementVisitorCount = async (): Promise<number> => {
+  const stats = await incrementVisitorStats();
+  return stats.total;
 };
 
 // 4. PPDB Registrants (pendaftaran)

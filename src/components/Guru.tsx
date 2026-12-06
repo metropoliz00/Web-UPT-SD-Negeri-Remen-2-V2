@@ -231,34 +231,36 @@ export default function Guru({
                       <article
                         key={imgKey}
                         onClick={() => setSelectedGuru(guru)}
-                        className="group mr-4 sm:mr-5 w-[185px] sm:w-[215px] md:w-[235px] shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col"
+                        className="group mr-4 sm:mr-5 w-max min-w-[270px] sm:min-w-[300px] md:min-w-[330px] shrink-0 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-brand-primary/50 transition-all duration-300 cursor-pointer flex flex-col"
                       >
-                        <div className="aspect-[3/4] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                          {guru.photo && !failedImages[guru.id] ? (
-                            <img
-                              src={guru.photo}
-                              alt={guru.name}
-                              referrerPolicy="no-referrer"
-                              onError={() => handleImageError(guru.id)}
-                              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                              <User className="h-10 w-10 mb-2" />
-                              <span className="text-xs font-medium">{guru.name}</span>
-                            </div>
-                          )}
+                        <div className="pt-4 sm:pt-5 px-5 flex justify-center">
+                          <div className="w-[152px] sm:w-[168px] md:w-[180px] aspect-[2/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 shadow-sm">
+                            {guru.photo && !failedImages[guru.id] ? (
+                              <img
+                                src={guru.photo}
+                                alt={guru.name}
+                                referrerPolicy="no-referrer"
+                                onError={() => handleImageError(guru.id)}
+                                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                                <User className="h-10 w-10 mb-2" />
+                                <span className="text-xs font-medium">{guru.name}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="p-3.5 sm:p-4 text-center flex-1 flex flex-col justify-center space-y-1">
-                          <h3 className="font-display font-bold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-snug group-hover:text-brand-primary transition-colors break-words">
+                        <div className="px-5 py-4 sm:px-6 sm:py-4 text-center flex-1 flex flex-col justify-center space-y-1">
+                          <h3 className="font-display font-bold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-snug group-hover:text-brand-primary transition-colors whitespace-nowrap">
                             {guru.name}
                           </h3>
-                          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug break-words">
+                          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-snug whitespace-nowrap">
                             {guru.role}
                           </p>
                           {guru.subject && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug break-words">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug whitespace-nowrap">
                               {guru.subject}
                             </p>
                           )}
@@ -277,8 +279,8 @@ export default function Guru({
                 >
                   <span>
                     {lang === 'id'
-                      ? `Selengkapnya · Tampilkan Semua (${items.length})`
-                      : `View All Educators (${items.length})`}
+                      ? 'Selengkapnya'
+                      : 'View All'}
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
